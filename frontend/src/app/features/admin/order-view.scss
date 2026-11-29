@@ -1,5 +1,5 @@
 :host { display: block; }
-.stack { gap: 18px; }
+.stack { gap: 18px; > .chip { align-self: flex-start; } }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 18px; .grow { flex: 1; }
   /* trang chi tiết: ghim đáy khung nhìn; âm lề để bù padding 22px của .card bao ngoài */
   &.sticky { position: sticky; bottom: 0; z-index: 5; margin: 24px -22px -22px; padding: 14px 22px; background: var(--surface); border-top: 1px solid var(--border);

@@ -7,7 +7,8 @@
   a { color: var(--green-50); text-decoration: none; margin-left: 20px; } }
 .main { padding-top: 16px; padding-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-size: 25px; font-weight: 700; b { color: var(--green-600); } }
-.search { position: relative; flex: 1 1 320px; display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 0 6px 0 18px; height: 50px; margin: 0;
+.search { position: relative; flex: 1 1 320px; display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 0 5px 0 18px; height: 50px; margin: 0;
+  .btn { flex: none; height: 38px; padding: 0 18px; border: 0; &:hover, &:active { transform: none; box-shadow: none; } }
   input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 15px; } }
 .suggest { position: absolute; top: 56px; left: 0; right: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 12px 32px rgba(0,0,0,.14); padding: 6px; z-index: 20; max-height: min(70vh, 480px); overflow-y: auto;
   li button { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; border: 0; background: none; padding: 8px 12px; border-radius: 10px; cursor: pointer; transition: background var(--dur-fast);

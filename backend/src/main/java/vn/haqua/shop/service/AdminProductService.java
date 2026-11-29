@@ -24,6 +24,7 @@ import vn.haqua.shop.exception.ApiException;
 import vn.haqua.shop.mapper.ProductMapper;
 import vn.haqua.shop.repository.CategoryRepository;
 import vn.haqua.shop.repository.ProductRepository;
+import vn.haqua.shop.repository.ProductSpecifications;
 import vn.haqua.shop.repository.ProductVariantRepository;
 import vn.haqua.shop.repository.SlugRedirectRepository;
 import vn.haqua.shop.util.SlugUtil;
@@ -52,7 +53,7 @@ public class AdminProductService {
                 preds.add(cb.equal(root.get("category").get("id"), categoryId));
             }
             if (q != null && !q.isBlank()) {
-                preds.add(cb.like(root.get("nameUnaccent"), "%" + SlugUtil.unaccent(q.trim()) + "%"));
+                preds.add(ProductSpecifications.nameMatches(root, cb, q));
             }
             return cb.and(preds.toArray(jakarta.persistence.criteria.Predicate[]::new));
         };

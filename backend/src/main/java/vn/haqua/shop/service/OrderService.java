@@ -7,6 +7,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import lombok.RequiredArgsConstructor;
@@ -180,8 +181,12 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public OrderTrackingDto lookup(String code, String phone) {
-        return mapper.tracking(orders.findByCodeAndPhone(code.trim(), phone.trim())
-                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đơn hàng")));
+        return lookup(code, phone, null);
+    }
+
+    @Transactional(readOnly = true)
+    public OrderTrackingDto lookup(String code, String phone, Long userId) {
+        return mapper.tracking(findForCustomer(code, phone, userId));
     }
 
     @Transactional(readOnly = true)
@@ -191,13 +196,12 @@ public class OrderService {
 
     /** Khách tự hủy khi đơn còn Chờ xác nhận. */
     @Transactional
-    public OrderTrackingDto cancelByCustomer(String code, String phone) {
-        Order o = orders.findByCodeAndPhone(code.trim(), phone.trim())
-                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đơn hàng"));
+    public OrderTrackingDto cancelByCustomer(String code, String phone, Long userId) {
+        Order o = findForCustomer(code, phone, userId);
         if (o.getStatus() != OrderStatus.PENDING) {
             throw ApiException.badRequest("Chỉ hủy được đơn đang Chờ xác nhận");
         }
-        doCancel(o, null, "Khách hủy đơn");
+        doCancel(o, userId, "Khách hủy đơn");
         return mapper.tracking(o);
     }
 
@@ -292,6 +296,21 @@ public class OrderService {
 
     private void notifyStatus(Order o) {
         events.publishEvent(new OrderStatusChangedEvent(o.getCode(), o.getPhone(), o.getEmail(), o.getStatus().name()));
+    }
+
+    /** Khách được xem/hủy đơn khi là chủ đơn (đã đăng nhập) hoặc nhập đúng SĐT đặt hàng. */
+    private Order findForCustomer(String code, String phone, Long userId) {
+        String normalizedPhone = normalizePhone(phone);
+        return orders.findByCode(code.trim().toUpperCase(Locale.ROOT))
+                .filter(o -> (userId != null && o.getUser() != null && userId.equals(o.getUser().getId()))
+                        || (!normalizedPhone.isEmpty() && normalizedPhone.equals(o.getPhone())))
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đơn hàng"));
+    }
+
+    /** Bỏ khoảng trắng, dấu chấm, gạch; đổi đầu +84/84 về 0. */
+    private static String normalizePhone(String phone) {
+        String digits = phone == null ? "" : phone.replaceAll("\\D", "");
+        return digits.length() == 11 && digits.startsWith("84") ? "0" + digits.substring(2) : digits;
     }
 
     private Order find(Long id) {

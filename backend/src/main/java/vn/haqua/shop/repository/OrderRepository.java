@@ -20,7 +20,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     boolean existsByCode(String code);
 
-    Optional<Order> findByCodeAndPhone(String code, String phone);
+    Optional<Order> findByCode(String code);
 
     List<Order> findByUserIdOrderByIdDesc(Long userId);
 

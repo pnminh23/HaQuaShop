@@ -23,17 +23,17 @@ public class OrderController {
     private final OrderService service;
     private final RateLimiter limiter;
 
-    /** UC09 – tra cứu bằng mã đơn + SĐT, giới hạn 10 lần/phút/IP. */
+    /** UC09 – tra cứu bằng mã đơn + SĐT (chủ đơn đã đăng nhập không cần SĐT), giới hạn 10 lần/phút/IP. */
     @GetMapping("/lookup")
-    OrderTrackingDto lookup(@RequestParam String code, @RequestParam String phone, HttpServletRequest http) {
+    OrderTrackingDto lookup(@RequestParam String code, @RequestParam(required = false) String phone, HttpServletRequest http) {
         limiter.check("lookup:" + http.getRemoteAddr(), 10, Duration.ofMinutes(1));
-        return service.lookup(code, phone);
+        return service.lookup(code, phone, CurrentUser.id().orElse(null));
     }
 
     @PostMapping("/cancel")
     OrderTrackingDto cancel(@Valid @RequestBody LookupCancelRequest req, HttpServletRequest http) {
         limiter.check("lookup:" + http.getRemoteAddr(), 10, Duration.ofMinutes(1));
-        return service.cancelByCustomer(req.code(), req.phone());
+        return service.cancelByCustomer(req.code(), req.phone(), CurrentUser.id().orElse(null));
     }
 
     @GetMapping("/mine")

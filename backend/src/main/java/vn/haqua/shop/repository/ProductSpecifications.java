@@ -1,10 +1,13 @@
 package vn.haqua.shop.repository;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -25,7 +28,7 @@ public final class ProductSpecifications {
             p.add(root.get("status").in(ProductStatus.ACTIVE, ProductStatus.OUT_OF_STOCK));
             p.add(cb.not(root.get("category").get("id").in(hiddenCategoryIds)));
             if (f.q() != null && !f.q().isBlank()) {
-                p.add(cb.like(root.get("nameUnaccent"), "%" + SlugUtil.unaccent(f.q().trim()) + "%"));
+                p.add(nameMatches(root, cb, f.q()));
             }
             if (f.categories() != null && !f.categories().isEmpty()) {
                 p.add(root.get("category").get("slug").in(f.categories()));
@@ -50,6 +53,17 @@ public final class ProductSpecifications {
             }
             return cb.and(p.toArray(Predicate[]::new));
         };
+    }
+
+    /**
+     * Tên (không dấu, kèm thương hiệu) phải chứa đủ mọi từ khóa. Tách từ thay vì so cả chuỗi để tên có
+     * khoảng trắng thừa (dữ liệu nhập) hoặc gõ khác thứ tự vẫn tìm ra.
+     */
+    public static Predicate nameMatches(Root<Product> root, CriteriaBuilder cb, String q) {
+        return cb.and(Arrays.stream(SlugUtil.unaccent(q).split("[\\s\\p{Z}]+"))
+                .filter(word -> !word.isEmpty())
+                .map(word -> cb.like(root.get("nameUnaccent"), "%" + word + "%"))
+                .toArray(Predicate[]::new));
     }
 
     public static Sort sort(String key) {

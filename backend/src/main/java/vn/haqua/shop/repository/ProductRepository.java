@@ -31,9 +31,6 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 
     long countByCategoryId(Long categoryId);
 
-    List<Product> findByStatusInAndNameUnaccentContainingAndCategoryIdNotIn(Collection<ProductStatus> statuses, String q,
-                                                                          Collection<Long> categoryIds, Pageable pageable);
-
     List<Product> findByCategoryIdAndStatusInAndIdNot(Long categoryId, Collection<ProductStatus> statuses, Long id, Pageable pageable);
 
     List<Product> findByStatusInAndCategoryIdNotIn(Collection<ProductStatus> statuses, Collection<Long> categoryIds, Pageable pageable);

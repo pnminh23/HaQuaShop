@@ -7,7 +7,7 @@ import { AdminApiService } from '../../core/services/admin-api.service';
 import { ChatStats, DashboardPeriod } from '../../core/models/admin.model';
 import { SeoService } from '../../core/services/seo.service';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
-import { STATUS_LABEL } from '../orders/order-lookup';
+import { STATUS_LABEL } from '../../shared/utils/order-status';
 import { isoDate, monthOptions, rangeError } from './dashboard-period';
 
 /** UC12 – bảng điều khiển thống kê. */

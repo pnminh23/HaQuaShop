@@ -22,7 +22,6 @@ import vn.haqua.shop.repository.CategoryRepository;
 import vn.haqua.shop.repository.ProductRepository;
 import vn.haqua.shop.repository.ProductSpecifications;
 import vn.haqua.shop.repository.SlugRedirectRepository;
-import vn.haqua.shop.util.SlugUtil;
 
 /** UC03, UC04, UC05 – tìm, lọc, xem chi tiết (phía khách). */
 @Service
@@ -51,8 +50,8 @@ public class ProductService {
         if (q == null || q.isBlank()) {
             return List.of();
         }
-        return products.findByStatusInAndNameUnaccentContainingAndCategoryIdNotIn(VISIBLE, SlugUtil.unaccent(q.trim()),
-                        categories.hiddenIds(), PageRequest.of(0, 6))
+        var filter = new ProductFilter(q, null, null, null, null, null, null, null, null);
+        return products.findAll(ProductSpecifications.from(filter, categories.hiddenIds()), PageRequest.of(0, 6))
                 .stream().map(p -> new SuggestDto(p.getSlug(), p.getName(), p.getMinPrice(), p.mainImageUrl())).toList();
     }
 

@@ -1,23 +1,23 @@
 import { DialogService } from '../../core/services/dialog.service';
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { OrderDetail } from '../../core/models/order.model';
 import { ToastService } from '../../core/services/toast.service';
+import { OrderTimeline } from '../../shared/components/order-timeline';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
-import { STATUS_LABEL } from '../orders/order-lookup';
+import { STATUS_LABEL } from '../../shared/utils/order-status';
 
 /** Nội dung một đơn hàng + thao tác xử lý, dùng chung cho popup xem nhanh và trang chi tiết. */
 @Component({
   selector: 'app-order-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, VndPipe],
+  imports: [VndPipe, OrderTimeline],
   styleUrls: ['./admin.scss', './order-view.scss'],
   template: `
     @let o = order();
     <div class="stack">
       <span class="chip" [class]="'status-' + o.status">{{ label(o.status) }}</span>
-      <ol class="tl">@for (h of o.history; track h.changedAt) { <li><strong>{{ label(h.toStatus) }}</strong> <span class="muted">{{ h.changedAt | date: 'dd/MM HH:mm' }} {{ h.note ? '· ' + h.note : '' }}</span></li> }</ol>
+      <app-order-timeline [history]="o.history" [status]="o.status" />
       <div><strong>{{ o.receiverName }} · {{ o.phone }}</strong><br />{{ o.shippingAddress }}<br /><span class="muted">Thanh toán: {{ o.paymentMethod }} · {{ o.paymentStatus === 'PAID' ? 'Đã thanh toán' : 'Chưa thanh toán' }}</span></div>
       <ul>@for (i of o.items; track i.productName) { <li class="row between top"><span>{{ i.productName }} <small class="muted">{{ i.variantLabel }} × {{ i.qty }}</small></span><strong>{{ i.lineTotal | vnd }}</strong></li> }</ul>
       <div class="row between"><span>Tạm tính {{ o.subtotal | vnd }} · Giảm {{ o.discount | vnd }} · Ship {{ o.shippingFee | vnd }}</span><strong>{{ o.total | vnd }}</strong></div>

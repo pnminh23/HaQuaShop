@@ -39,5 +39,5 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
 .chip { animation: pop-in var(--dur) var(--ease-spring) both; }
 .drawer > .panel.flush { padding: 0; gap: 0; }
 .drawer > .panel { box-shadow: 0 20px 50px rgba(0, 0, 0, .22); }
-.tl li, .panel ul li, .variant, .imgrow { animation: fade-up var(--dur) var(--ease-out) both; }
+.panel ul li, .variant, .imgrow { animation: fade-up var(--dur) var(--ease-out) both; }
 .link { transition: color var(--dur-fast); &:hover { color: var(--green-700); text-decoration: underline; } }

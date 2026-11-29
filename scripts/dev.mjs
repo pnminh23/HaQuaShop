@@ -26,16 +26,21 @@ function envFileValue(file, key) {
 
 /** Backend cần JDK 21 trở lên; máy có thể đang để mặc định bản cũ hơn. */
 function findJavaHome() {
-  const sdkman = join(homedir(), '.sdkman', 'candidates', 'java');
-  const installed = existsSync(sdkman)
-    ? readdirSync(sdkman).filter((v) => v.startsWith('21.')).map((v) => join(sdkman, v))
-    : [];
+  const listDirs = (dir) =>
+    existsSync(dir) ? readdirSync(dir).map((v) => join(dir, v)) : [];
+  const installed = [
+    ...listDirs(join(homedir(), '.sdkman', 'candidates', 'java')),
+    ...(windows ? listDirs('C:\\Program Files\\Java') : []),
+  ];
   // '' nghĩa là dùng lệnh `java` trong PATH
   for (const home of [process.env.JAVA_HOME, '', ...installed]) {
     if (home === undefined) continue;
     const java = home ? join(home, 'bin', 'java') : 'java';
-    const out = spawnSync(java, ['-version'], { encoding: 'utf8' }).stderr ?? '';
-    if (Number(out.match(/version "(\d+)/)?.[1]) >= 21) return home;
+    const out =
+      spawnSync(java, ['-XshowSettings:properties', '-version'], { encoding: 'utf8' }).stderr ?? '';
+    if (Number(out.match(/version "(\d+)/)?.[1]) < 21) continue;
+    // Luôn trả đường dẫn thật để đặt JAVA_HOME cho mvnw (mvnw ưu tiên JAVA_HOME hơn PATH)
+    return home || out.match(/java\.home = (.+)/)?.[1].trim() || '';
   }
   fail('Không tìm thấy JDK 21. Cài JDK 21 (vd. `sdk install java 21-tem`) rồi chạy lại.');
 }

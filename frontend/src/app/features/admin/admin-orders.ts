@@ -10,7 +10,7 @@ import { SearchBox } from '../../shared/components/search-box';
 import { FilterOption, ThFilter } from '../../shared/components/th-filter';
 import { RowLink } from '../../shared/directives/row-link';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
-import { STATUS_LABEL } from '../orders/order-lookup';
+import { STATUS_LABEL } from '../../shared/utils/order-status';
 import { OrderView } from './order-view';
 
 /** UC15 – quản lý đơn hàng. Nhấp đúp hàng → trang chi tiết; bấm mã đơn → popup xem nhanh. */

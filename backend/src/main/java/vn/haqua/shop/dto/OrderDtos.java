@@ -69,6 +69,6 @@ public final class OrderDtos {
     public record CancelRequest(@NotBlank String reason) {
     }
 
-    public record LookupCancelRequest(@NotBlank String code, @NotBlank String phone) {
+    public record LookupCancelRequest(@NotBlank String code, String phone) {
     }
 }

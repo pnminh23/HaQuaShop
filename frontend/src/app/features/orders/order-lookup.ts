@@ -7,17 +7,15 @@ import { OrderTracking } from '../../core/models/order.model';
 import { AuthService } from '../../core/services/auth.service';
 import { OrderService } from '../../core/services/order.service';
 import { SeoService } from '../../core/services/seo.service';
+import { OrderTimeline } from '../../shared/components/order-timeline';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
-
-export const STATUS_LABEL: Record<string, string> = {
-  PENDING: 'Chờ xác nhận', CONFIRMED: 'Đã xác nhận', PACKING: 'Đang đóng gói', SHIPPING: 'Đang giao', COMPLETED: 'Hoàn tất', CANCELLED: 'Đã hủy',
-};
+import { STATUS_LABEL } from '../../shared/utils/order-status';
 
 /** UC09 – tra cứu đơn bằng mã đơn + SĐT; thành viên xem danh sách đơn của mình. */
 @Component({
   selector: 'app-order-lookup',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, VndPipe, DatePipe],
+  imports: [FormsModule, VndPipe, DatePipe, OrderTimeline],
   templateUrl: './order-lookup.html',
   styleUrl: './order-lookup.scss',
 })
@@ -35,24 +33,48 @@ export class OrderLookup {
 
   constructor() {
     inject(SeoService).set('Tra cứu đơn hàng | HaQua');
-    if (this.auth.isLoggedIn()) this.orders.mine().subscribe((l) => this.mine.set(l));
+    if (this.auth.isLoggedIn()) {
+      this.loadMine();
+      if (this.code) this.search(); // vào từ trang đặt hàng thành công: chủ đơn xem được ngay
+    }
   }
 
   protected search(): void {
     this.error.set('');
-    this.orders.lookup(this.code, this.phone).subscribe({
+    // Angular tắt kiểm tra `required` của trình duyệt nên phải tự kiểm tra
+    const missing = !this.code.trim()
+      ? 'Vui lòng nhập mã đơn hàng'
+      : !this.phone.trim() && !this.auth.isLoggedIn() ? 'Vui lòng nhập số điện thoại đặt hàng' : '';
+    if (missing) {
+      this.order.set(null);
+      this.error.set(missing);
+      return;
+    }
+    this.orders.lookup(this.code.trim(), this.phone.trim()).subscribe({
       next: (o) => this.order.set(o),
       error: (e) => {
         this.order.set(null);
-        this.error.set(e.status === 429 ? e.error.detail : 'Không tìm thấy đơn hàng');
+        this.error.set(
+          e.status === 429 ? e.error.detail
+            : !this.phone.trim() ? 'Không tìm thấy đơn trong tài khoản của bạn. Hãy nhập số điện thoại đặt hàng.'
+              : 'Không tìm thấy đơn hàng. Kiểm tra lại mã đơn và số điện thoại.',
+        );
       },
     });
   }
 
+  private loadMine(): void {
+    this.orders.mine().subscribe((l) => this.mine.set(l));
+  }
+
   protected async cancel(o: OrderTracking): Promise<void> {
     if (!(await this.dialog.confirm({ message: 'Bạn chắc chắn muốn hủy đơn này?', confirmLabel: 'Hủy đơn', cancelLabel: 'Giữ đơn', danger: true }))) return;
-    this.orders.cancel(o.code, this.phone || '').subscribe({
-      next: (r) => this.order.set(r),
+    this.error.set('');
+    this.orders.cancel(o.code, this.phone.trim()).subscribe({
+      next: (r) => {
+        this.order.set(r);
+        if (this.auth.isLoggedIn()) this.loadMine(); // cập nhật trạng thái trong danh sách
+      },
       error: (e) => this.error.set(e.error?.detail ?? 'Không hủy được đơn'),
     });
   }
