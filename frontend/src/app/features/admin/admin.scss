@@ -22,8 +22,13 @@
     &.on span, &:hover span { background: var(--green-600); } }
   /* Khoảng dài (tối đa 366 cột): thu khe hở, ẩn số ngày dưới cột. */
   &.dense { gap: 1px; .bar { min-width: 0; small { display: none; } span { border-radius: 2px 2px 0 0; animation-delay: 0s; } } } }
-.period { margin-bottom: 20px; label { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-3); }
-  select, input { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; } }
+.period { margin-bottom: 20px; gap: 12px; align-items: flex-end;
+  label, .dp { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--ink-3); }
+  select { font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; height: 40px; padding: 0 12px; color-scheme: light; accent-color: var(--green-600); transition: border-color .15s, box-shadow .15s;
+    &:hover { border-color: var(--green-200); }
+    &:focus-visible { outline: none; border-color: var(--green-600); box-shadow: 0 0 0 3px rgba(62, 90, 67, .15); } }
+  select { appearance: none; padding-right: 34px; min-width: 150px; cursor: pointer; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%235b665e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  .btn { height: 40px; } }
 .period-error { color: var(--danger); margin: -8px 0 16px; }
 .cat { display: grid; grid-template-columns: 1fr; gap: 4px; margin-bottom: 12px; .track { height: 8px; border-radius: 999px; background: #ecede6; overflow: hidden; div { height: 100%; background: var(--green-600); } } }
 .top { padding: 10px 0; border-bottom: 1px solid #ecede6; }
@@ -41,3 +46,15 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
 .drawer > .panel { box-shadow: 0 20px 50px rgba(0, 0, 0, .22); }
 .panel ul li, .variant, .imgrow { animation: fade-up var(--dur) var(--ease-out) both; }
 .link { transition: color var(--dur-fast); &:hover { color: var(--green-700); text-decoration: underline; } }
+
+/* Trang danh mục: bảng gọn, nút gạt hiện/ẩn, cột thao tác không phá bố cục ô bảng. */
+.cat-add { flex-wrap: nowrap; .input { flex: 1; max-width: 360px; } .error-text { white-space: nowrap; } }
+.cat-table { td, th { vertical-align: middle; } td.actions, th.actions { text-align: right; width: 1%; white-space: nowrap; .row { flex-wrap: nowrap; justify-content: flex-end; } } }
+.toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; user-select: none;
+  input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .track { position: relative; width: 38px; height: 22px; border-radius: 999px; background: var(--green-600); transition: background var(--dur-fast); flex-shrink: 0;
+    &::after { content: ''; position: absolute; top: 3px; left: 19px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left var(--dur-fast) var(--ease-out); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); } }
+  &.off .track { background: #c9cbc3; &::after { left: 3px; } }
+  .label { min-width: 62px; color: var(--ink-3); }
+  input:focus-visible + .track { outline: 2px solid var(--green-600); outline-offset: 2px; }
+  input:disabled + .track { opacity: .5; } }

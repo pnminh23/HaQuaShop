@@ -16,8 +16,8 @@
       @for (m of months; track m.value) { <option [value]="m.value" [selected]="month() === m.value">{{ m.label }}</option> }
     </select>
   </label>
-  <label>Từ ngày <input #fromInput type="date" [max]="today" [value]="fromDate()" (input)="fromDate.set(fromInput.value)" /></label>
-  <label>Đến ngày <input #toInput type="date" [max]="today" [value]="toDate()" (input)="toDate.set(toInput.value)" /></label>
+  <div class="dp">Từ ngày <app-date-picker label="Từ ngày" [max]="today" [(value)]="fromDate" /></div>
+  <div class="dp">Đến ngày <app-date-picker label="Đến ngày" [max]="today" [(value)]="toDate" /></div>
   <button type="submit" class="btn sm">Xem</button>
 </form>
 @if (error()) { <p class="period-error" role="alert">{{ error() }}</p> }

@@ -187,3 +187,15 @@ table.table tbody tr { transition: background var(--dur-fast); animation: fade-i
 @supports (animation-timeline: view()) {
   .reveal { animation: fade-up linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
 }
+
+/* Checkbox tùy biến (nút gạt role="switch" có kiểu riêng nên bị loại trừ). */
+input[type='checkbox']:not([role='switch']) {
+  appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 20px; height: 20px; margin: 0; cursor: pointer; vertical-align: middle;
+  border: 1.5px solid #b9bdb2; border-radius: 6px; background: var(--surface) center / 14px no-repeat;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
+  &:hover:not(:disabled) { border-color: var(--green-600); }
+  &:checked { background-color: var(--green-600); border-color: var(--green-600);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='m3 7.4 2.7 2.7L11 4.6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  &:focus-visible { outline: 2px solid var(--green-600); outline-offset: 2px; }
+  &:disabled { opacity: .5; cursor: not-allowed; }
+}
