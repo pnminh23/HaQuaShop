@@ -53,14 +53,16 @@ public record ChatIntent(String category, Set<String> brands, Long minPrice, Lon
     }
 
     /**
-     * Gộp câu mới vào những gì khách đã nói trước đó. Đổi sang loại sản phẩm khác thì bỏ hết điều kiện cũ;
+     * Gộp câu mới vào những gì khách đã nói trước đó. Câu có nêu loại sản phẩm ("laptop…", "tai nghe…") là một
+     * yêu cầu mới nên bỏ hết điều kiện cũ (nếu không hãng/dòng máy/giá cũ dính mãi, câu nào cũng ra cùng kết quả);
+     * câu bổ sung không nêu loại ("dưới 45 triệu thôi", "còn lenovo thì sao") thì giữ điều kiện cũ,
      * nhắc hãng hoặc dòng máy mới thì dòng máy cũ không còn giá trị.
      */
     ChatIntent then(ChatIntent next) {
         if (next.isEmpty()) {
             return this;
         }
-        if (category != null && next.category != null && !category.equals(next.category)) {
+        if (next.category != null) {
             return next;
         }
         boolean newTarget = !next.brands.isEmpty() || !next.models.isEmpty();
