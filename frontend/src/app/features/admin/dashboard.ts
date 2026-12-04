@@ -6,6 +6,7 @@ import { catchError, of, startWith, switchMap, tap } from 'rxjs';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { ChatStats, DashboardPeriod } from '../../core/models/admin.model';
 import { SeoService } from '../../core/services/seo.service';
+import { DatePicker } from '../../shared/components/date-picker';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
 import { STATUS_LABEL } from '../../shared/utils/order-status';
 import { isoDate, monthOptions, rangeError } from './dashboard-period';
@@ -14,7 +15,7 @@ import { isoDate, monthOptions, rangeError } from './dashboard-period';
 @Component({
   selector: 'app-admin-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [VndPipe, DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePicker, VndPipe, DatePipe, DecimalPipe, RouterLink],
   templateUrl: './dashboard.html',
   styleUrls: ['./admin.scss'],
 })
