@@ -38,6 +38,10 @@ public final class ProductAdvisor {
     private static final List<String> VAGUE_REQUESTS = List.of("tu van", "goi y", "nen mua", "ban chay", "san pham nao");
 
     private static final Pattern DISCRETE_GPU = Pattern.compile("\\b(rtx|gtx|radeon rx|arc [ab]\\d)");
+    private static final Pattern COUNT = Pattern.compile(
+            "\\b(1|2|3|mot|hai|ba) (?:may|chiec|con|cai|san pham|laptop|dien thoai|tai nghe|lua chon|mau)\\b");
+    private static final List<String> SUPERLATIVES = List.of("tot nhat", "re nhat", "manh nhat", "cao cap nhat",
+            "dat nhat", "ban chay nhat", "dang mua nhat");
     private static final Pattern RTX_MODEL = Pattern.compile("\\b(?:rtx|gtx) ?(\\d{4})");
     private static final Pattern APPLE_PRO_CHIP = Pattern.compile("\\bm\\d (pro|max)\\b");
 
@@ -60,7 +64,9 @@ public final class ProductAdvisor {
         ChatIntent said = ChatIntent.NONE;
         ChatIntent last = ChatIntent.NONE;
         boolean lastIsVague = false;
+        int limit = LIMIT;
         for (String message : userMessages) {
+            limit = requestedCount(message);
             last = ChatIntentParser.parse(message, brands, nameWords);
             lastIsVague = isVague(message);
             said = said.then(last);
@@ -72,7 +78,7 @@ public final class ProductAdvisor {
             List<Candidate> popular = lastIsVague
                     ? catalog.stream().filter(Candidate::inStock).sorted(popularFirst()).toList()
                     : List.of();
-            return new Advice(intent, top(popular), popular.size(), List.of(), productQuestion);
+            return new Advice(intent, top(popular, limit), popular.size(), List.of(), productQuestion);
         }
 
         // loại sản phẩm là điều kiện cứng: không bao giờ gợi ý sang loại khác
@@ -103,7 +109,7 @@ public final class ProductAdvisor {
         List<Candidate> sorted = matched.stream()
                 .sorted(Comparator.comparing((Candidate c) -> !c.inStock()).thenComparing(order(intent, relaxed)))
                 .toList();
-        return new Advice(intent, top(sorted), sorted.size(), relaxed, productQuestion);
+        return new Advice(intent, top(sorted, limit), sorted.size(), relaxed, productQuestion);
     }
 
     private static boolean isVague(String message) {
@@ -111,8 +117,22 @@ public final class ProductAdvisor {
         return VAGUE_REQUESTS.stream().anyMatch(p -> words.contains(" " + p + " "));
     }
 
-    private static List<Candidate> top(List<Candidate> list) {
-        return list.stream().limit(LIMIT).toList();
+    private static List<Candidate> top(List<Candidate> list, int limit) {
+        return list.stream().limit(limit).toList();
+    }
+
+    /** Số sản phẩm khách muốn xem trong câu mới nhất ("1 máy", "chọn máy tốt nhất" → 1); không nói thì {@value #LIMIT}. */
+    static int requestedCount(String message) {
+        String words = " " + SlugUtil.unaccent(message == null ? "" : message.toLowerCase()).replaceAll("[^a-z0-9]+", " ").trim() + " ";
+        Matcher m = COUNT.matcher(words.trim());
+        if (m.find()) {
+            return switch (m.group(1)) {
+                case "1", "mot" -> 1;
+                case "2", "hai" -> 2;
+                default -> 3;
+            };
+        }
+        return SUPERLATIVES.stream().anyMatch(p -> words.contains(" " + p + " ")) ? 1 : LIMIT;
     }
 
     private static List<Candidate> filter(List<Candidate> pool, List<Rule> rules, int skipMask) {

@@ -84,6 +84,14 @@ class ProductAdvisorTest {
     }
 
     @Test
+    void honoursRequestedNumberOfProducts() {
+        assertThat(ids(ask("chọn 1 máy tốt nhất cho việc chơi game"))).hasSize(1);
+        assertThat(ids(ask("cho mình 2 máy đồ họa"))).hasSize(2);
+        assertThat(ids(ask("laptop gaming mạnh nhất"))).containsExactly(2L);
+        assertThat(ids(ask("chọn 1 máy chơi game", "còn laptop văn phòng thì sao"))).hasSize(6);
+    }
+
+    @Test
     void brandAndBudgetFilterTogether() {
         assertThat(ids(ask("laptop asus dưới 20 triệu"))).containsExactly(4L);
     }
