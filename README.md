@@ -28,6 +28,26 @@ Tài khoản mẫu (chỉ được nạp ở profile dev khi bảng người dù
 
 Chạy với MySQL: `cd backend && cp .env.example .env && docker compose up -d db`, rồi `SPRING_PROFILES_ACTIVE=prod JWT_SECRET=<chuỗi ≥ 32 ký tự> ./mvnw spring-boot:run`.
 
+## Thanh toán SePay (chuyển khoản QR, chế độ thử nghiệm)
+
+Trên [my.sepay.vn](https://my.sepay.vn), bật **Test mode** rồi:
+
+1. **Tài khoản ngân hàng → Thêm tài khoản**, tạo mới (không "Sao chép từ Live"). Điền `SEPAY_BANK`, `SEPAY_ACCOUNT_NUMBER`, `SEPAY_ACCOUNT_NAME` vào `backend/.env`.
+2. Cấu hình chung → cấu trúc mã thanh toán: tiền tố `HQ`, hậu tố tối thiểu = tối đa = 10, "Số và chữ".
+3. **Tích hợp Webhook → Thêm webhook**: "Nhận qua SePay CLI", Tiền vào, JSON, bật tự gửi lại; Bảo mật chọn **HMAC-SHA256**, chép Secret Key vào `SEPAY_WEBHOOK_SECRET`.
+
+Chạy thử (SePay không gọi thẳng vào `localhost` được nên cần CLI):
+
+```bash
+npm install -g sepay-cli
+sepay login
+npm run dev
+# cửa sổ khác; <xid> là ID webhook (không phải secret)
+sepay webhook listen --webhook <xid> --forward localhost:8080/api/payments/sepay/webhook --print
+```
+
+Đặt một đơn "Chuyển khoản QR", rồi trên SePay chọn **Mô phỏng giao dịch** với đúng tài khoản, số tiền và nội dung đang hiện trên web. **Không chuyển khoản thật** khi đang thử.
+
 ## Cấu trúc backend – MVC theo tầng (`vn.haqua.shop`)
 
 ```
@@ -64,7 +84,8 @@ SSR bật cho trang chủ, danh sách và chi tiết sản phẩm (kèm title, m
 ## Còn thiếu / cần làm tiếp (đã biết)
 
 - **LLM**: `OpenAiCompatibleLlmClient` gọi Groq (chuẩn OpenAI). Cần `LLM_API_KEY` trong `backend/.env`; đổi `LLM_BASE_URL`/`LLM_MODEL` để dùng OpenRouter hoặc Ollama. Không có key thì chatbot trả câu xin lỗi và nút "Gặp nhân viên".
-- **Cổng thanh toán thật**: `MockPaymentGatewayClient`. Webhook đã kiểm chữ ký HMAC (`X-Signature` trên chuỗi `txnId|amount|status`).
+- **Cổng thanh toán**: chuyển khoản QR dùng SePay (mục "Thanh toán SePay"); ví điện tử, thẻ, trả góp vẫn là `MockPaymentGatewayClient`.
+- **Đối soát SePay**: khoản chuyển thiếu, trả trùng, về trễ hoặc không khớp đơn chỉ nằm trong bảng `sepay_transactions` và log, chưa có màn hình admin.
 - **SMS/email**: `NotificationService` mới ghi log.
 - **Schema prod**: đang `ddl-auto: update`; nên chuyển sang Flyway khi chốt schema.
 - **Refresh token** không thu hồi phía server khi đăng xuất (stateless); cần bảng token nếu muốn thu hồi.
