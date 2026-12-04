@@ -13,6 +13,7 @@ import vn.haqua.shop.dto.OrderDtos.LookupCancelRequest;
 import vn.haqua.shop.dto.OrderDtos.OrderTrackingDto;
 import vn.haqua.shop.security.CurrentUser;
 import vn.haqua.shop.service.OrderService;
+import vn.haqua.shop.dto.OrderDtos.PaymentStatusDto;
 import vn.haqua.shop.util.RateLimiter;
 
 @RestController
@@ -28,6 +29,14 @@ public class OrderController {
     OrderTrackingDto lookup(@RequestParam String code, @RequestParam(required = false) String phone, HttpServletRequest http) {
         limiter.check("lookup:" + http.getRemoteAddr(), 10, Duration.ofMinutes(1));
         return service.lookup(code, phone, CurrentUser.id().orElse(null));
+    }
+
+    /** Hỏi mỗi 5 giây khi chờ chuyển khoản nên có hạn mức riêng, cao hơn tra cứu. */
+    @GetMapping("/payment-status")
+    PaymentStatusDto paymentStatus(@RequestParam String code, @RequestParam(required = false) String phone,
+            HttpServletRequest http) {
+        limiter.check("paystatus:" + http.getRemoteAddr(), 30, Duration.ofMinutes(1));
+        return service.paymentStatus(code, phone, CurrentUser.id().orElse(null));
     }
 
     @PostMapping("/cancel")

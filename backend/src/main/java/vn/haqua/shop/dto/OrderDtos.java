@@ -63,7 +63,11 @@ public final class OrderDtos {
     public record OrderTrackingDto(String code, OrderStatus status, PaymentStatus paymentStatus,
                                    PaymentMethod paymentMethod, String receiverName, String maskedPhone,
                                    String maskedAddress, long total, Instant createdAt, boolean cancellable,
-                                   List<OrderItemDto> items, List<HistoryDto> timeline) {
+                                   List<OrderItemDto> items, List<HistoryDto> timeline, QrPayment qrPayment) {
+    }
+
+    /** Trang chờ thanh toán hỏi định kỳ. */
+    public record PaymentStatusDto(PaymentStatus paymentStatus, OrderStatus status) {
     }
 
     public record CancelRequest(@NotBlank String reason) {

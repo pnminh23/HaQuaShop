@@ -23,6 +23,7 @@ import vn.haqua.shop.config.AppProperties;
 import vn.haqua.shop.dto.CartKey;
 import vn.haqua.shop.dto.OrderDtos.*;
 import vn.haqua.shop.dto.PageDto;
+import vn.haqua.shop.dto.OrderDtos.PaymentStatusDto;
 import vn.haqua.shop.dto.PaymentInit;
 import vn.haqua.shop.entity.CartItem;
 import vn.haqua.shop.entity.Coupon;
@@ -191,6 +192,12 @@ public class OrderService {
     @Transactional(readOnly = true)
     public OrderTrackingDto lookup(String code, String phone, Long userId) {
         return mapper.tracking(findForCustomer(code, phone, userId));
+    }
+
+    @Transactional(readOnly = true)
+    public PaymentStatusDto paymentStatus(String code, String phone, Long userId) {
+        Order o = findForCustomer(code, phone, userId);
+        return new PaymentStatusDto(o.getPaymentStatus(), o.getStatus());
     }
 
     @Transactional(readOnly = true)
