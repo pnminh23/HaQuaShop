@@ -17,10 +17,10 @@
   li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid #ecede6; }
   dl { margin: 0; display: flex; flex-direction: column; gap: 8px; div { display: flex; justify-content: space-between; } dd { margin: 0; font-weight: 600; } .total { border-top: 1px solid var(--border); padding-top: 10px; font-size: 18px; font-weight: 700; } } }
 .done { max-width: 640px; margin: 48px auto; text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; h1 { font-size: 32px; color: var(--green-700); }
-  .qr { background: var(--green-50); display: flex; flex-direction: column; gap: 8px; width: 100%; code { word-break: break-all; font-size: 12px; } } }
+}
 
 .radio { transition: background var(--dur-fast), padding var(--dur-fast) var(--ease-out); &:hover { background: var(--green-50); padding-left: 8px; border-radius: 12px; } }
 .done h1 { animation: pop-in .6s var(--ease-spring) .15s both; }
-.done .qr { animation: fade-up var(--dur-slow) var(--ease-out) .3s both; }
+.done app-sepay-qr { animation: fade-up var(--dur-slow) var(--ease-out) .3s both; }
 .co-head { animation: fade-down .4s var(--ease-out) both; }
 .big { animation: pulse-ring 2.4s ease-out 2; }

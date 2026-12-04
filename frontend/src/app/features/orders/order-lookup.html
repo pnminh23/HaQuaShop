@@ -16,6 +16,7 @@
       <app-order-timeline [history]="o.timeline" [status]="o.status" />
       <ul class="items">@for (i of o.items; track i.productName) { <li><span>{{ i.productName }} <small class="muted">{{ i.variantLabel }} × {{ i.qty }}</small></span><strong>{{ i.lineTotal | vnd }}</strong></li> }</ul>
       <div class="foot"><span>Thanh toán: {{ o.paymentMethod }} · {{ o.paymentStatus === 'PAID' ? 'Đã thanh toán' : o.paymentStatus === 'REFUNDED' ? 'Đã hoàn tiền' : 'Chưa thanh toán' }}</span><strong>{{ o.total | vnd }}</strong></div>
+      @if (o.qrPayment; as qr) { <app-sepay-qr [qr]="qr" [orderCode]="o.code" [phone]="phone.trim()" (paid)="onPaid(o)" /> }
       @if (o.cancellable) { <button type="button" class="btn danger sm" (click)="cancel(o)">Hủy đơn</button> }
     </section>
   }

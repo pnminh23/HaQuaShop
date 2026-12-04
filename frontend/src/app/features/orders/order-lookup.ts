@@ -8,6 +8,8 @@ import { AuthService } from '../../core/services/auth.service';
 import { OrderService } from '../../core/services/order.service';
 import { SeoService } from '../../core/services/seo.service';
 import { OrderTimeline } from '../../shared/components/order-timeline';
+import { SepayQr } from '../../shared/components/sepay-qr';
+import { ToastService } from '../../core/services/toast.service';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
 import { STATUS_LABEL } from '../../shared/utils/order-status';
 
@@ -15,13 +17,14 @@ import { STATUS_LABEL } from '../../shared/utils/order-status';
 @Component({
   selector: 'app-order-lookup',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, VndPipe, DatePipe, OrderTimeline],
+  imports: [FormsModule, VndPipe, DatePipe, OrderTimeline, SepayQr],
   templateUrl: './order-lookup.html',
   styleUrl: './order-lookup.scss',
 })
 export class OrderLookup {
   private readonly dialog = inject(DialogService);
   private readonly orders = inject(OrderService);
+  private readonly toast = inject(ToastService);
   protected readonly auth = inject(AuthService);
 
   protected code = inject(ActivatedRoute).snapshot.queryParamMap.get('code') ?? '';
@@ -61,6 +64,13 @@ export class OrderLookup {
         );
       },
     });
+  }
+
+  /** Tiền đã về: tải lại đơn để cập nhật tiến trình. */
+  protected onPaid(o: OrderTracking): void {
+    this.toast.show(`Đã nhận thanh toán đơn ${o.code}`);
+    this.orders.lookup(o.code, this.phone.trim()).subscribe((fresh) => this.order.set(fresh));
+    if (this.auth.isLoggedIn()) this.loadMine();
   }
 
   private loadMine(): void {

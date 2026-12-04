@@ -1,4 +1,4 @@
-import { PaymentMethod } from './cart.model';
+import { PaymentMethod, QrPayment } from './cart.model';
 
 export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PACKING' | 'SHIPPING' | 'COMPLETED' | 'CANCELLED';
 export type PaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED';
@@ -32,6 +32,7 @@ export interface OrderTracking {
   cancellable: boolean;
   items: OrderItem[];
   timeline: OrderHistory[];
+  qrPayment: QrPayment | null;
 }
 
 export interface OrderRow {
