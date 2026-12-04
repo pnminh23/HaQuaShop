@@ -36,7 +36,7 @@ public final class OrderDtos {
     }
 
     public record CheckoutResponse(String orderCode, long total, String estimatedDelivery, int pointsEarned,
-                                   String qrData, String transferContent, String redirectUrl, String cartToken) {
+                                   QrPayment qr, String redirectUrl, String cartToken) {
     }
 
     public record OrderItemDto(String productName, String variantLabel, long unitPrice, int qty, long lineTotal) {

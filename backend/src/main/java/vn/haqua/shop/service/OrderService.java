@@ -58,6 +58,7 @@ public class OrderService {
     private final CouponService coupons;
     private final ShippingFeeCalculator shipping;
     private final PaymentService payments;
+    private final SepayQrService sepayQr;
     private final UserRepository users;
     private final OrderMapper mapper;
     private final ApplicationEventPublisher events;
@@ -129,10 +130,13 @@ public class OrderService {
         carts.clearPurchased(key);
         events.publishEvent(new OrderPlacedEvent(o.getCode(), o.getPhone(), o.getEmail(), o.getTotal()));
         return new CheckoutResponse(o.getCode(), o.getTotal(), estimate(req.shippingMethod()), o.getPointsEarned(),
-                init.qrData(), init.transferContent(), init.redirectUrl(), null);
+                init.qr(), init.redirectUrl(), null);
     }
 
     private void validate(CheckoutRequest req) {
+        if (req.paymentMethod() == PaymentMethod.QR && !sepayQr.isConfigured()) {
+            throw ApiException.unprocessable("Chuyển khoản QR chưa được cấu hình, vui lòng chọn phương thức khác");
+        }
         if (req.shippingMethod() == ShippingMethod.EXPRESS_2H
                 && !(req.province().contains("Hà Nội") || req.province().contains("Hồ Chí Minh"))) {
             throw ApiException.unprocessable("Giao nhanh 2 giờ chỉ áp dụng tại Hà Nội và TP.HCM");

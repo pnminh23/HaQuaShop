@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 
 @ConfigurationProperties(prefix = "haqua")
-public record AppProperties(Jwt jwt, Cors cors, Shop shop, Payment payment, Llm llm, Seed seed) {
+public record AppProperties(Jwt jwt, Cors cors, Shop shop, Sepay sepay, Llm llm, Seed seed) {
 
     public record Jwt(String secret, Duration accessTtl, Duration refreshTtl) {
     }
@@ -19,7 +19,8 @@ public record AppProperties(Jwt jwt, Cors cors, Shop shop, Payment payment, Llm 
                        int lowStockThreshold, int qrExpireMinutes, long greenPointRate) {
     }
 
-    public record Payment(String webhookSecret) {
+    public record Sepay(String bank, String accountNumber, String accountName, String webhookSecret,
+                        boolean testMode) {
     }
 
     /** LLM theo chuẩn OpenAI-compatible (Groq, OpenRouter, Ollama…). */

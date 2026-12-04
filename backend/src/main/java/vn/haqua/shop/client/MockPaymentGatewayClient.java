@@ -9,11 +9,6 @@ import vn.haqua.shop.entity.Order;
 public class MockPaymentGatewayClient implements PaymentGatewayClient {
 
     @Override
-    public String createQr(Order order, String transactionId) {
-        return "HAQUA-QR|" + order.getCode() + "|" + order.getTotal() + "|" + transactionId;
-    }
-
-    @Override
     public String createCardSession(Order order, String transactionId) {
         return "https://sandbox-pay.example.com/checkout/" + transactionId;
 

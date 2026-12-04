@@ -30,6 +30,7 @@ public class PaymentService {
 
     private final PaymentRepository payments;
     private final PaymentGatewayClient gateway;
+    private final SepayQrService sepayQr;
     private final ApplicationEventPublisher events;
     private final AppProperties props;
 
@@ -44,9 +45,9 @@ public class PaymentService {
         p.setProviderTxnId(txn);
         payments.save(p);
         if (order.getPaymentMethod() == PaymentMethod.QR) {
-            return new PaymentInit(gateway.createQr(order, txn), order.getCode().replace("-", ""), null);
+            return new PaymentInit(sepayQr.forOrder(order), null);
         }
-        return new PaymentInit(null, null, gateway.createCardSession(order, txn));
+        return new PaymentInit(null, gateway.createCardSession(order, txn));
     }
 
     /** Webhook của cổng thanh toán (đã ký số). Idempotent. */
@@ -77,7 +78,7 @@ public class PaymentService {
     public String sign(String payload) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(props.payment().webhookSecret().getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            mac.init(new SecretKeySpec(props.sepay().webhookSecret().getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
             return HexFormat.of().formatHex(mac.doFinal(payload.getBytes(StandardCharsets.UTF_8)));
         } catch (java.security.GeneralSecurityException e) {
             throw new IllegalStateException(e);
