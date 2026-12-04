@@ -23,6 +23,7 @@ import vn.haqua.shop.config.AppProperties;
 import vn.haqua.shop.dto.CartKey;
 import vn.haqua.shop.dto.OrderDtos.*;
 import vn.haqua.shop.dto.PageDto;
+import vn.haqua.shop.dto.OrderDtos.PaymentStatusDto;
 import vn.haqua.shop.dto.PaymentInit;
 import vn.haqua.shop.entity.CartItem;
 import vn.haqua.shop.entity.Coupon;
@@ -58,6 +59,7 @@ public class OrderService {
     private final CouponService coupons;
     private final ShippingFeeCalculator shipping;
     private final PaymentService payments;
+    private final SepayQrService sepayQr;
     private final UserRepository users;
     private final OrderMapper mapper;
     private final ApplicationEventPublisher events;
@@ -129,10 +131,13 @@ public class OrderService {
         carts.clearPurchased(key);
         events.publishEvent(new OrderPlacedEvent(o.getCode(), o.getPhone(), o.getEmail(), o.getTotal()));
         return new CheckoutResponse(o.getCode(), o.getTotal(), estimate(req.shippingMethod()), o.getPointsEarned(),
-                init.qrData(), init.transferContent(), init.redirectUrl(), null);
+                init.qr(), init.redirectUrl(), null);
     }
 
     private void validate(CheckoutRequest req) {
+        if (req.paymentMethod() == PaymentMethod.QR && !sepayQr.isConfigured()) {
+            throw ApiException.unprocessable("Chuyển khoản QR chưa được cấu hình, vui lòng chọn phương thức khác");
+        }
         if (req.shippingMethod() == ShippingMethod.EXPRESS_2H
                 && !(req.province().contains("Hà Nội") || req.province().contains("Hồ Chí Minh"))) {
             throw ApiException.unprocessable("Giao nhanh 2 giờ chỉ áp dụng tại Hà Nội và TP.HCM");
@@ -187,6 +192,12 @@ public class OrderService {
     @Transactional(readOnly = true)
     public OrderTrackingDto lookup(String code, String phone, Long userId) {
         return mapper.tracking(findForCustomer(code, phone, userId));
+    }
+
+    @Transactional(readOnly = true)
+    public PaymentStatusDto paymentStatus(String code, String phone, Long userId) {
+        Order o = findForCustomer(code, phone, userId);
+        return new PaymentStatusDto(o.getPaymentStatus(), o.getStatus());
     }
 
     @Transactional(readOnly = true)
@@ -284,11 +295,14 @@ public class OrderService {
         notifyStatus(o);
     }
 
+    /** Chờ thêm sau khi mã QR hết hạn: khách trả sát giờ, ngân hàng và SePay có thể báo trễ. */
+    private static final int QR_GRACE_MINUTES = 10;
+
     /** Tự hủy đơn QR chưa nhận được tiền sau thời hạn. */
     @Scheduled(fixedDelay = 60_000)
     @Transactional
     public void cancelExpiredQrOrders() {
-        Instant limit = Instant.now().minus(props.shop().qrExpireMinutes(), ChronoUnit.MINUTES);
+        Instant limit = Instant.now().minus(props.shop().qrExpireMinutes() + QR_GRACE_MINUTES, ChronoUnit.MINUTES);
         orders.findByStatusAndPaymentMethodAndPaymentStatusAndCreatedAtBefore(
                 OrderStatus.PENDING, PaymentMethod.QR, PaymentStatus.UNPAID, limit)
                 .forEach(o -> doCancel(o, null, "Quá hạn thanh toán QR"));

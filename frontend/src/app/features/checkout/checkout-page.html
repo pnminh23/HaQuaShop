@@ -12,12 +12,8 @@
       <h1 id="done-title">Đặt hàng thành công!</h1>
       <p>Mã đơn hàng <strong>#{{ d.orderCode }}</strong>. HaQua đã gửi xác nhận qua SMS và email. {{ d.estimatedDelivery }}.</p>
       <p class="muted">Tổng thanh toán: <strong>{{ d.total | vnd }}</strong> · Điểm HaQua Xanh sẽ tích: {{ d.pointsEarned }}</p>
-      @if (d.qrData) {
-        <div class="qr card">
-          <strong>Chuyển khoản theo mã QR</strong>
-          <code>{{ d.qrData }}</code>
-          <span>Nội dung chuyển khoản: <strong>{{ d.transferContent }}</strong> · Đơn tự xác nhận sau khi nhận tiền, hết hạn sau 30 phút.</span>
-        </div>
+      @if (d.qr; as qr) {
+        <app-sepay-qr [qr]="qr" [orderCode]="d.orderCode" [phone]="form.controls.phone.value" />
       }
       <div class="row">
         <a routerLink="/" class="btn primary">Tiếp tục mua sắm</a>

@@ -1,5 +1,6 @@
 package vn.haqua.shop.mapper;
 
+import vn.haqua.shop.service.SepayQrService;
 import java.util.List;
 
 import org.springframework.stereotype.Component;
@@ -10,6 +11,12 @@ import vn.haqua.shop.enums.OrderStatus;
 
 @Component
 public class OrderMapper {
+
+    private final SepayQrService sepayQr;
+
+    public OrderMapper(SepayQrService sepayQr) {
+        this.sepayQr = sepayQr;
+    }
 
     private static final java.util.Map<OrderStatus, String> ACTIONS = java.util.Map.of(
             OrderStatus.PENDING, "Xác nhận đơn",
@@ -44,7 +51,7 @@ public class OrderMapper {
     public OrderTrackingDto tracking(Order o) {
         return new OrderTrackingDto(o.getCode(), o.getStatus(), o.getPaymentStatus(), o.getPaymentMethod(),
                 o.getReceiverName(), maskPhone(o.getPhone()), maskAddress(o.getShippingAddress()), o.getTotal(),
-                o.getCreatedAt(), o.getStatus() == OrderStatus.PENDING, items(o), history(o));
+                o.getCreatedAt(), o.getStatus() == OrderStatus.PENDING, items(o), history(o), sepayQr.pendingFor(o));
     }
 
     public static String maskPhone(String phone) {

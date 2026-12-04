@@ -36,7 +36,7 @@ public final class OrderDtos {
     }
 
     public record CheckoutResponse(String orderCode, long total, String estimatedDelivery, int pointsEarned,
-                                   String qrData, String transferContent, String redirectUrl, String cartToken) {
+                                   QrPayment qr, String redirectUrl, String cartToken) {
     }
 
     public record OrderItemDto(String productName, String variantLabel, long unitPrice, int qty, long lineTotal) {
@@ -63,7 +63,11 @@ public final class OrderDtos {
     public record OrderTrackingDto(String code, OrderStatus status, PaymentStatus paymentStatus,
                                    PaymentMethod paymentMethod, String receiverName, String maskedPhone,
                                    String maskedAddress, long total, Instant createdAt, boolean cancellable,
-                                   List<OrderItemDto> items, List<HistoryDto> timeline) {
+                                   List<OrderItemDto> items, List<HistoryDto> timeline, QrPayment qrPayment) {
+    }
+
+    /** Trang chờ thanh toán hỏi định kỳ. */
+    public record PaymentStatusDto(PaymentStatus paymentStatus, OrderStatus status) {
     }
 
     public record CancelRequest(@NotBlank String reason) {

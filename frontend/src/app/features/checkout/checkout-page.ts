@@ -6,6 +6,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { OrderService } from '../../core/services/order.service';
 import { SeoService } from '../../core/services/seo.service';
+import { SepayQr } from '../../shared/components/sepay-qr';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
 
 const SHIPPING: { id: ShippingMethod; title: string; desc: string }[] = [
@@ -26,7 +27,7 @@ const PAYMENT: { id: PaymentMethod; title: string; desc: string }[] = [
 @Component({
   selector: 'app-checkout-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, VndPipe],
+  imports: [ReactiveFormsModule, RouterLink, VndPipe, SepayQr],
   templateUrl: './checkout-page.html',
   styleUrl: './checkout-page.scss',
 })

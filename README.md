@@ -28,6 +28,10 @@ Tài khoản mẫu (chỉ được nạp ở profile dev khi bảng người dù
 
 Chạy với MySQL: `cd backend && cp .env.example .env && docker compose up -d db`, rồi `SPRING_PROFILES_ACTIVE=prod JWT_SECRET=<chuỗi ≥ 32 ký tự> ./mvnw spring-boot:run`.
 
+## Thanh toán SePay (chuyển khoản QR, chế độ thử nghiệm)
+
+Cách cài, kết nối, chạy thử và xử lý lỗi: [docs/HUONG-DAN-SEPAY.md](docs/HUONG-DAN-SEPAY.md). **Không chuyển khoản thật** khi đang thử.
+
 ## Cấu trúc backend – MVC theo tầng (`vn.haqua.shop`)
 
 ```
@@ -64,7 +68,8 @@ SSR bật cho trang chủ, danh sách và chi tiết sản phẩm (kèm title, m
 ## Còn thiếu / cần làm tiếp (đã biết)
 
 - **LLM**: `OpenAiCompatibleLlmClient` gọi Groq (chuẩn OpenAI). Cần `LLM_API_KEY` trong `backend/.env`; đổi `LLM_BASE_URL`/`LLM_MODEL` để dùng OpenRouter hoặc Ollama. Không có key thì chatbot trả câu xin lỗi và nút "Gặp nhân viên".
-- **Cổng thanh toán thật**: `MockPaymentGatewayClient`. Webhook đã kiểm chữ ký HMAC (`X-Signature` trên chuỗi `txnId|amount|status`).
+- **Cổng thanh toán**: chuyển khoản QR dùng SePay ([hướng dẫn](docs/HUONG-DAN-SEPAY.md)); ví điện tử, thẻ, trả góp vẫn là `MockPaymentGatewayClient`.
+- **Đối soát SePay**: khoản chuyển thiếu, trả trùng, về trễ hoặc không khớp đơn chỉ nằm trong bảng `sepay_transactions` và log, chưa có màn hình admin.
 - **SMS/email**: `NotificationService` mới ghi log.
 - **Schema prod**: đang `ddl-auto: update`; nên chuyển sang Flyway khi chốt schema.
 - **Refresh token** không thu hồi phía server khi đăng xuất (stateless); cần bảng token nếu muốn thu hồi.

@@ -49,12 +49,22 @@ export interface CheckoutRequest {
   invoice?: { taxCode: string; company: string; email: string };
 }
 
+export interface QrPayment {
+  imageUrl: string;
+  bank: string;
+  accountNumber: string;
+  accountName: string;
+  amount: number;
+  content: string;
+  expiresAt: string;
+  testMode: boolean;
+}
+
 export interface CheckoutResponse {
   orderCode: string;
   total: number;
   estimatedDelivery: string;
   pointsEarned: number;
-  qrData: string | null;
-  transferContent: string | null;
+  qr: QrPayment | null;
   redirectUrl: string | null;
 }
