@@ -75,6 +75,15 @@ class ProductAdvisorTest {
     }
 
     @Test
+    void restatingTheCategoryStartsAFreshRequest() {
+        // trước đây hãng/dòng máy/giá/nhu cầu cũ dính mãi nên câu nào cũng ra cùng một kết quả
+        assertThat(ids(ask("vivobook giá bao nhiêu", "tư vấn laptop"))).hasSize(6);
+        assertThat(ids(ask("laptop asus dưới 20 triệu", "laptop lenovo"))).containsExactly(5L);
+        assertThat(ids(ask("laptop đồ họa dưới 45 triệu", "laptop văn phòng"))).startsWith(4L, 5L);
+        assertThat(ask("điện thoại tầm 10 triệu", "điện thoại").intent().maxPrice()).isNull();
+    }
+
+    @Test
     void brandAndBudgetFilterTogether() {
         assertThat(ids(ask("laptop asus dưới 20 triệu"))).containsExactly(4L);
     }
