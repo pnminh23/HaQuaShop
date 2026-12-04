@@ -6,6 +6,9 @@ import { VndPipe } from '../pipes/vnd.pipe';
 
 type State = 'waiting' | 'paid' | 'cancelled' | 'expired';
 
+/** Bằng thời gian server chờ thêm trước khi hủy đơn: khoản trả sát giờ vẫn được báo trên màn hình. */
+const GRACE_SECONDS = 600;
+
 /** Khung VietQR của đơn chuyển khoản: hỏi trạng thái mỗi 5 giây cho tới khi trả xong, hủy hoặc hết hạn. */
 @Component({
   selector: 'app-sepay-qr',
@@ -32,6 +35,7 @@ type State = 'waiting' | 'paid' | 'cancelled' | 'expired';
       }
     </p>
     @if (state() === 'waiting') { <small class="muted">Mã còn hiệu lực {{ countdown() }}</small> }
+    @if (state() === 'expired') { <small class="muted">Nếu bạn vừa chuyển khoản, vui lòng chờ vài phút để hệ thống ghi nhận.</small> }
   `,
   styles: `
     :host { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--green-50); }
@@ -80,7 +84,7 @@ export class SepayQr {
         stopped = true;
         clearInterval(timer);
       };
-      const check = (last: boolean) => {
+      const check = () => {
         this.orders.paymentStatus(code, untracked(this.phone)).subscribe({
           next: (r) => {
             if (code !== untracked(this.orderCode) || this.state() === 'paid') return;
@@ -90,27 +94,19 @@ export class SepayQr {
               this.paid.emit();
             } else if (r.status === 'CANCELLED') {
               stop();
-              this.state.set(last ? 'expired' : 'cancelled');
-            } else if (last) {
-              this.state.set('expired');
+              this.state.set(secondsLeft() === 0 ? 'expired' : 'cancelled');
             }
           },
-          // lỗi mạng hoặc 429: lần sau hỏi tiếp
-          error: () => {
-            if (last) this.state.set('expired');
-          },
+          error: () => undefined, // lỗi mạng hoặc 429: lần sau hỏi tiếp
         });
       };
       const timer = setInterval(() => {
         if (stopped) return;
         const s = secondsLeft();
         this.left.set(s);
-        if (s === 0) {
-          stop();
-          check(true);
-        } else if (++ticks % 5 === 0) {
-          check(false);
-        }
+        if (s === 0 && this.state() === 'waiting') this.state.set('expired');
+        if (++ticks % 5 === 0) check();
+        if (Date.now() > expiresAt + GRACE_SECONDS * 1000) stop();
       }, 1000);
       onCleanup(stop);
     });

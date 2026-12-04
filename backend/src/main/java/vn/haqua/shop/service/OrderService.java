@@ -295,11 +295,14 @@ public class OrderService {
         notifyStatus(o);
     }
 
+    /** Chờ thêm sau khi mã QR hết hạn: khách trả sát giờ, ngân hàng và SePay có thể báo trễ. */
+    private static final int QR_GRACE_MINUTES = 10;
+
     /** Tự hủy đơn QR chưa nhận được tiền sau thời hạn. */
     @Scheduled(fixedDelay = 60_000)
     @Transactional
     public void cancelExpiredQrOrders() {
-        Instant limit = Instant.now().minus(props.shop().qrExpireMinutes(), ChronoUnit.MINUTES);
+        Instant limit = Instant.now().minus(props.shop().qrExpireMinutes() + QR_GRACE_MINUTES, ChronoUnit.MINUTES);
         orders.findByStatusAndPaymentMethodAndPaymentStatusAndCreatedAtBefore(
                 OrderStatus.PENDING, PaymentMethod.QR, PaymentStatus.UNPAID, limit)
                 .forEach(o -> doCancel(o, null, "Quá hạn thanh toán QR"));

@@ -62,6 +62,12 @@ Mã đơn lấy từ trường `code`; nếu `null` thì tìm mẫu `HQ\d{6}[A-Z
 
 Nếu đơn bị thay đổi cùng lúc (ví dụ tác vụ hủy đơn quá hạn), `@Version` làm giao dịch thất bại và webhook trả lỗi để SePay gửi lại. Cần bật "Auto-retry on server error" trên SePay.
 
+## Hết hạn và lỗi (bổ sung sau review)
+
+Mã QR hết hạn sau 30 phút, nhưng đơn chỉ bị hủy sau thêm 10 phút để khoản trả sát giờ vẫn được ghi nhận. Màn hình tiếp tục hỏi trạng thái trong 10 phút đó.
+
+Lỗi khi xử lý webhook trả HTTP 503 để SePay gửi lại.
+
 ## Hỏi trạng thái
 
 Endpoint mới `GET /api/orders/payment-status?code=&phone=` trả `paymentStatus` và `status`, kiểm tra quyền như tra cứu đơn, giới hạn tần suất riêng (30 lần/phút/IP). Không dùng `/lookup` vì giới hạn 10 lần/phút của nó thấp hơn nhịp hỏi 12 lần/phút.

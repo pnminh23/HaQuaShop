@@ -290,18 +290,18 @@ File chính: [OrderService.java](../backend/src/main/java/vn/haqua/shop/service/
 | Thẻ, ví điện tử, trả góp | Chuyển sang trang của cổng thanh toán |
 
 ```
-Cổng thanh toán báo "đã nhận tiền"
-  ⚙️ POST /api/payments/webhook  →  PaymentService.handleCallback
+SePay báo "đã nhận tiền chuyển khoản"
+  ⚙️ POST /api/payments/sepay/webhook  →  SepayWebhookService.handle
         ├─ kiểm tra chữ ký (chống giả mạo)
-        ├─ kiểm tra số tiền khớp
+        ├─ tìm đơn theo nội dung chuyển khoản, kiểm tra số tiền đủ
         ├─ báo trùng lần hai thì bỏ qua
         └─ rung chuông "đã thanh toán"  →  OrderService.onPaymentSucceeded
               → đơn thành "Đã thanh toán" và "Đã xác nhận"
 ```
 
-- Đơn QR không nhận được tiền sau **30 phút** sẽ **tự hủy** (hệ thống kiểm tra mỗi phút).
+- Đơn QR không nhận được tiền sau **40 phút** (mã QR hết hạn sau 30 phút, chờ thêm 10 phút) sẽ **tự hủy** (hệ thống kiểm tra mỗi phút).
 
-> **Lưu ý:** cổng thanh toán hiện là **bản giả lập** ([MockPaymentGatewayClient.java](../backend/src/main/java/vn/haqua/shop/client/MockPaymentGatewayClient.java)), chưa thu tiền thật.
+> **Lưu ý:** chuyển khoản QR dùng SePay (xem README, đang ở chế độ thử nghiệm); ví điện tử, thẻ và trả góp vẫn là **bản giả lập** ([MockPaymentGatewayClient.java](../backend/src/main/java/vn/haqua/shop/client/MockPaymentGatewayClient.java)).
 
 ### 5.6. Vòng đời đơn hàng (nhân viên xử lý)
 

@@ -31,7 +31,7 @@ import vn.haqua.shop.repository.SepayTransactionRepository;
 @RequiredArgsConstructor
 public class SepayWebhookService {
 
-    private static final Pattern ORDER_CODE = Pattern.compile("HQ(\\d{6})([A-Z2-9]{4})", Pattern.CASE_INSENSITIVE);
+    private static final Pattern ORDER_CODE = Pattern.compile("HQ[-\\s.]?(\\d{6})[-\\s.]?([A-Z2-9]{4})", Pattern.CASE_INSENSITIVE);
 
     private final SepayTransactionRepository transactions;
     private final OrderRepository orders;

@@ -140,6 +140,18 @@ class SepayWebhookTest extends SepayTestSupport {
     }
 
     @Test
+    void findsCodeTypedWithSeparators() throws Exception {
+        for (String separator : new String[] {"-", " "}) {
+            var res = placeOrder(PaymentMethod.QR);
+            long id = IDS.incrementAndGet();
+            send(json(id, "0123456789", null, "tt " + res.orderCode().replace("-", separator), "in", res.total()),
+                    "test-secret").andExpect(status().isOk());
+
+            assertThat(outcome(id)).as("separator '%s'", separator).isEqualTo(SepayOutcome.MATCHED);
+        }
+    }
+
+    @Test
     void underpaidStaysPending() throws Exception {
         var res = placeOrder(PaymentMethod.QR);
         assertThat(outcome(pay(res, res.total() - 1))).isEqualTo(SepayOutcome.UNDERPAID);
