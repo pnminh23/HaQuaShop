@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vòng đời đơn hàng</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1240px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1240px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">State machine · Đơn hàng</p>
+    <h1>Vòng đời đơn hàng</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1240 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="order-state-title order-state-desc">
+        <title id="order-state-title">Vòng đời đơn hàng</title>
+        <desc id="order-state-desc">State machine của đơn hàng: năm bước tuần tự từ Chờ xác nhận đến Hoàn tất, hủy được khi còn Chờ xác nhận, Đã xác nhận hoặc Đang đóng gói.</desc>
+        <defs>
+  <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+  <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+  <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/></marker>
+</defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+<circle cx="44" cy="200" r="6" fill="#2d3142"/>
+<path d="M50,200 H130" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="62.6" y="180" width="54.8" height="12" rx="2" fill="#f5f5f5"/>
+<text x="90" y="189" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ĐẶT HÀNG</text>
+<path d="M280,200 H360" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="292.6" y="180" width="54.8" height="12" rx="2" fill="#f5f5f5"/>
+<text x="320.0" y="189" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">XÁC NHẬN</text>
+<path d="M510,200 H590" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="522.6" y="180" width="54.8" height="12" rx="2" fill="#f5f5f5"/>
+<text x="550.0" y="189" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ĐÓNG GÓI</text>
+<path d="M740,200 H820" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="752.6" y="180" width="54.8" height="12" rx="2" fill="#f5f5f5"/>
+<text x="780.0" y="189" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">BÀN GIAO</text>
+<path d="M970,200 H1050" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<rect x="985.4" y="180" width="49.2" height="12" rx="2" fill="#f5f5f5"/>
+<text x="1010.0" y="189" fill="#bf4520" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ĐÃ GIAO</text>
+<path d="M205,232 V384 Q205,392 213,392 H385" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="286.6" y="372" width="26.8" height="12" rx="2" fill="#f5f5f5"/>
+<text x="300" y="381" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">HỦY</text>
+<path d="M435,232 V360" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="449.6" y="290" width="26.8" height="12" rx="2" fill="#f5f5f5"/>
+<text x="463" y="299" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">HỦY</text>
+<path d="M665,232 V360" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="679.6" y="290" width="26.8" height="12" rx="2" fill="#f5f5f5"/>
+<text x="693" y="299" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">HỦY</text>
+<rect x="130" y="168" width="150" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="130" y="168" width="150" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="138" y="174" width="47" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="161.5" y="183" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PENDING</text>
+<text x="205.0" y="208.0" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Chờ xác nhận</text>
+<text x="205.0" y="224.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">chưa thanh toán</text>
+<rect x="360" y="168" width="150" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="360" y="168" width="150" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="368" y="174" width="57" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="396.5" y="183" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CONFIRMED</text>
+<text x="435.0" y="208.0" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Đã xác nhận</text>
+<text x="435.0" y="224.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">QR trả xong → tự vào</text>
+<rect x="590" y="168" width="150" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="590" y="168" width="150" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="598" y="174" width="47" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="621.5" y="183" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PACKING</text>
+<text x="665.0" y="208.0" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Đang đóng gói</text>
+<text x="665.0" y="224.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">nhân viên đóng hàng</text>
+<rect x="820" y="168" width="150" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="820" y="168" width="150" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="828" y="174" width="52" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="854.0" y="183" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SHIPPING</text>
+<text x="895.0" y="208.0" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Đang giao</text>
+<text x="895.0" y="224.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">giao vận chuyển</text>
+<rect x="1050" y="168" width="150" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="1050" y="168" width="150" height="64" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<rect x="1058" y="174" width="57" height="12" rx="2" fill="transparent" stroke="#bf4520" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="1086.5" y="183" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">COMPLETED</text>
+<text x="1125.0" y="208.0" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Hoàn tất</text>
+<text x="1125.0" y="224.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">COD → đã thu tiền</text>
+<rect x="385" y="360" width="330" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="385" y="360" width="330" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<rect x="393" y="366" width="57" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="421.5" y="375" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CANCELLED</text>
+<text x="550.0" y="400.0" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Đã hủy</text>
+<text x="550.0" y="416.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">hoàn kho · hoàn lượt mã · đơn đã trả → REFUNDED</text>
+<text x="760" y="392" fill="#4f5d75" font-size="14" font-family="'Instrument Serif', 'Noto Serif', serif" text-anchor="start" font-style="italic">Đơn QR: SePay báo nhận tiền</text>
+<text x="760" y="410" fill="#4f5d75" font-size="14" font-family="'Instrument Serif', 'Noto Serif', serif" text-anchor="start" font-style="italic">→ tự chuyển sang Đã xác nhận.</text>
+<line x1="30" y1="440" x2="1210" y2="440" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="456" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.14em">LEGEND</text>
+<rect x="110" y="448" width="16" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="134" y="456" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Trạng thái đơn</text>
+<rect x="280" y="448" width="16" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="304" y="456" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Kết thúc tốt</text>
+<rect x="450" y="448" width="16" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="474" y="456" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Kết thúc hủy</text>
+<line x1="620" y1="453" x2="638" y2="453" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="646" y="456" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Nhân viên bấm nút</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

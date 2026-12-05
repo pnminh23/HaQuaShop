@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Năm tầng của HaQua Shop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1240px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1000px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Layer stack · HaQua Shop</p>
+    <h1>Năm tầng của HaQua Shop</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="layers-title layers-desc">
+        <title id="layers-title">Năm tầng của HaQua Shop</title>
+        <desc id="layers-desc">Layer stack: giao diện Angular, Controller, Service chứa quy tắc kinh doanh, Repository và cơ sở dữ liệu, mỗi tầng chỉ gọi tầng ngay dưới.</desc>
+        <defs>
+  <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+  <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+  <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/></marker>
+</defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+<rect x="100" y="80" width="800" height="360" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="116" y="120" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">L5</text>
+<text x="164" y="112" fill="#2d3142" font-size="16" font-family="'Geist', system-ui, sans-serif" text-anchor="start" font-weight="600">Giao diện</text>
+<text x="164" y="132" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Angular SSR · màn hình, khung chat, trang quản trị</text>
+<text x="884" y="120" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">frontend/src/app/</text>
+<line x1="100" y1="152" x2="900" y2="152" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<text x="116" y="192" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">L4</text>
+<text x="164" y="184" fill="#2d3142" font-size="16" font-family="'Geist', system-ui, sans-serif" text-anchor="start" font-weight="600">Controller</text>
+<text x="164" y="204" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Nhận /api/…, kiểm quyền (JWT, @PreAuthorize), trả DTO</text>
+<text x="884" y="192" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">controller/ · dto/</text>
+<rect x="100" y="224" width="800" height="72" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="116" y="264" fill="#bf4520" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">L3</text>
+<text x="164" y="256" fill="#2d3142" font-size="16" font-family="'Geist', system-ui, sans-serif" text-anchor="start" font-weight="600">Service</text>
+<text x="164" y="276" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Quy tắc kinh doanh: giá, tồn kho, mã giảm giá, thanh toán, chatbot</text>
+<text x="884" y="264" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">service/ · event/ · client/</text>
+<line x1="100" y1="296" x2="900" y2="296" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<text x="116" y="336" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">L2</text>
+<text x="164" y="328" fill="#2d3142" font-size="16" font-family="'Geist', system-ui, sans-serif" text-anchor="start" font-weight="600">Repository</text>
+<text x="164" y="348" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Spring Data JPA · bộ lọc sản phẩm (Specification)</text>
+<text x="884" y="336" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">repository/ · entity/</text>
+<line x1="100" y1="368" x2="900" y2="368" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<text x="116" y="408" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">L1</text>
+<text x="164" y="400" fill="#2d3142" font-size="16" font-family="'Geist', system-ui, sans-serif" text-anchor="start" font-weight="600">Cơ sở dữ liệu</text>
+<text x="164" y="420" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">MySQL 8.4 (prod) · H2 trong bộ nhớ (dev)</text>
+<text x="884" y="408" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">docker-compose · application-*.yml</text>
+<path d="M52,110 V420" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="30" y="70" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.14em">GỌI XUỐNG</text>
+<line x1="30" y1="470" x2="970" y2="470" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="486" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.14em">LEGEND</text>
+<rect x="110" y="478" width="16" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="134" y="486" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Tầng</text>
+<rect x="280" y="478" width="16" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="304" y="486" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Tầng chứa quy tắc nghiệp vụ</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
