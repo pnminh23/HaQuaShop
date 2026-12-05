@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chuyển khoản QR qua SePay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1240px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1000px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sequence · Thanh toán QR</p>
+    <h1>Chuyển khoản QR qua SePay</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1000 850" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sepay-sequence-title sepay-sequence-desc">
+        <title id="sepay-sequence-title">Chuyển khoản QR qua SePay</title>
+        <desc id="sepay-sequence-desc">Sequence thanh toán QR: trình duyệt hỏi trạng thái mỗi 5 giây, SePay gọi webhook, backend kiểm chữ ký, ghi giao dịch, đánh dấu đơn đã trả rồi lần hỏi kế tiếp thấy PAID.</desc>
+        <defs>
+  <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+  <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+  <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/></marker>
+</defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+<rect x="96" y="112" width="528" height="124" rx="4" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+<rect x="96" y="112" width="40" height="16" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+<text x="116" y="124" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">LOOP</text>
+<text x="132" y="144" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.04em">[mỗi 5 giây · tối đa 30 phút]</text>
+<rect x="336" y="380" width="528" height="240" rx="4" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+<rect x="336" y="380" width="40" height="16" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+<text x="356" y="392" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">OPT</text>
+<text x="372" y="412" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.04em">[chữ ký hợp lệ]</text>
+<line x1="120" y1="88" x2="120" y2="730" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="360" y1="88" x2="360" y2="730" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="600" y1="88" x2="600" y2="730" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="840" y1="88" x2="840" y2="730" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+<rect x="40.0" y="40" width="160" height="48" rx="6" fill="#f5f5f5"/>
+<rect x="40.0" y="40" width="160" height="48" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<text x="120" y="62" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Trình duyệt</text>
+<text x="120" y="78" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">sepay-qr</text>
+<rect x="280.0" y="40" width="160" height="48" rx="6" fill="#f5f5f5"/>
+<rect x="280.0" y="40" width="160" height="48" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="360" y="62" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">SePay</text>
+<text x="360" y="78" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">nhận tiền · VietQR</text>
+<rect x="520.0" y="40" width="160" height="48" rx="6" fill="#f5f5f5"/>
+<rect x="520.0" y="40" width="160" height="48" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="600" y="62" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Backend API</text>
+<text x="600" y="78" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Webhook + OrderService</text>
+<rect x="760.0" y="40" width="160" height="48" rx="6" fill="#f5f5f5"/>
+<rect x="760.0" y="40" width="160" height="48" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="840" y="62" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">MySQL</text>
+<text x="840" y="78" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">sepay_transactions</text>
+<rect x="596" y="176" width="8" height="60" fill="#e4e5e8" stroke="#4f5d75" stroke-width="0.8"/>
+<rect x="596" y="282" width="8" height="322" fill="#e4e5e8" stroke="#4f5d75" stroke-width="0.8"/>
+<rect x="596" y="660" width="8" height="48" fill="#e4e5e8" stroke="#4f5d75" stroke-width="0.8"/>
+<rect x="356" y="282" width="8" height="322" fill="#e4e5e8" stroke="#4f5d75" stroke-width="0.8"/>
+<rect x="836" y="444" width="8" height="120" fill="#e4e5e8" stroke="#4f5d75" stroke-width="0.8"/>
+<line x1="120" y1="184" x2="596" y2="184" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="447.0" y="164" width="66.0" height="12" rx="2" fill="#f5f5f5"/>
+<text x="480" y="173" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">GET STATUS</text>
+<line x1="596" y1="216" x2="124" y2="216" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<rect x="458.2" y="196" width="43.6" height="12" rx="2" fill="#f5f5f5"/>
+<text x="480" y="205" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">UNPAID</text>
+<line x1="364" y1="290" x2="596" y2="290" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="441.4" y="270" width="77.2" height="12" rx="2" fill="#f5f5f5"/>
+<text x="480" y="279" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">POST WEBHOOK</text>
+<path d="M604,330 H626 Q632,330 632,336 V350 Q632,356 626,356 H608" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="642" y="347" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.06em">KIỂM CHỮ KÝ</text>
+<line x1="604" y1="452" x2="836" y2="452" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="678.6" y="432" width="82.8" height="12" rx="2" fill="#f5f5f5"/>
+<text x="720" y="441" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">GHI GIAO DỊCH</text>
+<path d="M604,490 H626 Q632,490 632,496 V510 Q632,516 626,516 H608" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="642" y="507" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.06em">ĐÃ THANH TOÁN</text>
+<line x1="604" y1="556" x2="836" y2="556" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="681.4" y="536" width="77.2" height="12" rx="2" fill="#f5f5f5"/>
+<text x="720" y="545" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CẬP NHẬT ĐƠN</text>
+<line x1="596" y1="596" x2="364" y2="596" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<rect x="458.2" y="576" width="43.6" height="12" rx="2" fill="#f5f5f5"/>
+<text x="480" y="585" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">200 OK</text>
+<line x1="120" y1="668" x2="596" y2="668" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="447.0" y="648" width="66.0" height="12" rx="2" fill="#f5f5f5"/>
+<text x="480" y="657" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">GET STATUS</text>
+<line x1="596" y1="700" x2="124" y2="700" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<rect x="463.8" y="680" width="32.4" height="12" rx="2" fill="#f5f5f5"/>
+<text x="480" y="689" fill="#bf4520" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PAID</text>
+<text x="40" y="760" fill="#4f5d75" font-size="14" font-family="'Instrument Serif', 'Noto Serif', serif" text-anchor="start" font-style="italic">Chữ ký sai → 401. Lỗi xử lý → 503 để SePay gửi lại.</text>
+<text x="40" y="786" fill="#4f5d75" font-size="14" font-family="'Instrument Serif', 'Noto Serif', serif" text-anchor="start" font-style="italic">QR hết hạn sau 30 phút · đơn chưa trả tự hủy sau 40 phút.</text>
+<line x1="30" y1="810" x2="970" y2="810" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="826" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.14em">LEGEND</text>
+<rect x="110" y="818" width="16" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<text x="134" y="826" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Người dùng</text>
+<rect x="280" y="818" width="16" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="304" y="826" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Backend</text>
+<line x1="450" y1="823" x2="468" y2="823" stroke="#2e5aa8" stroke-width="1.2"/>
+<text x="476" y="826" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Gọi HTTP</text>
+<line x1="620" y1="823" x2="638" y2="823" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="646" y="826" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Trả về</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
