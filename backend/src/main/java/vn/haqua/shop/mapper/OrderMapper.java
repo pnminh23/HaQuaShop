@@ -45,12 +45,13 @@ public class OrderMapper {
 
     public OrderRowDto row(Order o) {
         return new OrderRowDto(o.getId(), o.getCode(), o.getReceiverName(), o.getChannel(), o.getTotal(), o.getStatus(),
-                o.getPaymentStatus(), o.getCreatedAt());
+                o.getPaymentMethod(), o.getPaymentStatus(), o.getCreatedAt());
     }
 
     public OrderTrackingDto tracking(Order o) {
         return new OrderTrackingDto(o.getCode(), o.getStatus(), o.getPaymentStatus(), o.getPaymentMethod(),
-                o.getReceiverName(), maskPhone(o.getPhone()), maskAddress(o.getShippingAddress()), o.getTotal(),
+                o.getReceiverName(), maskPhone(o.getPhone()), maskAddress(o.getShippingAddress()), o.getSubtotal(), o.getDiscount(),
+                o.getShippingFee(), o.getTotal(),
                 o.getCreatedAt(), o.getStatus() == OrderStatus.PENDING, items(o), history(o), sepayQr.pendingFor(o));
     }
 

@@ -5,7 +5,7 @@ import { OrderDetail } from '../../core/models/order.model';
 import { ToastService } from '../../core/services/toast.service';
 import { OrderTimeline } from '../../shared/components/order-timeline';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
-import { STATUS_LABEL } from '../../shared/utils/order-status';
+import { PAYMENT_METHOD_LABEL, STATUS_LABEL } from '../../shared/utils/order-status';
 
 /** Nội dung một đơn hàng + thao tác xử lý, dùng chung cho popup xem nhanh và trang chi tiết. */
 @Component({
@@ -18,7 +18,7 @@ import { STATUS_LABEL } from '../../shared/utils/order-status';
     <div class="stack">
       <span class="chip" [class]="'status-' + o.status">{{ label(o.status) }}</span>
       <app-order-timeline [history]="o.history" [status]="o.status" />
-      <div><strong>{{ o.receiverName }} · {{ o.phone }}</strong><br />{{ o.shippingAddress }}<br /><span class="muted">Thanh toán: {{ o.paymentMethod }} · {{ o.paymentStatus === 'PAID' ? 'Đã thanh toán' : 'Chưa thanh toán' }}</span></div>
+      <div><strong>{{ o.receiverName }} · {{ o.phone }}</strong><br />{{ o.shippingAddress }}<br /><span class="muted">Thanh toán: {{ payLabel(o.paymentMethod) }} · {{ o.paymentStatus === 'PAID' ? 'Đã thanh toán' : 'Chưa thanh toán' }}</span></div>
       <ul>@for (i of o.items; track i.productName) { <li class="row between top"><span>{{ i.productName }} <small class="muted">{{ i.variantLabel }} × {{ i.qty }}</small></span><strong>{{ i.lineTotal | vnd }}</strong></li> }</ul>
       <div class="row between"><span>Tạm tính {{ o.subtotal | vnd }} · Giảm {{ o.discount | vnd }} · Ship {{ o.shippingFee | vnd }}</span><strong>{{ o.total | vnd }}</strong></div>
     </div>
@@ -42,6 +42,7 @@ export class OrderView {
   readonly changed = output<OrderDetail>();
 
   protected readonly label = (s: string) => STATUS_LABEL[s] ?? s;
+  protected readonly payLabel = (m: string) => PAYMENT_METHOD_LABEL[m] ?? m;
 
   protected canCancel(): boolean { return ['PENDING', 'CONFIRMED', 'PACKING'].includes(this.order().status); }
 

@@ -199,3 +199,8 @@ input[type='checkbox']:not([role='switch']) {
   &:focus-visible { outline: 2px solid var(--green-600); outline-offset: 2px; }
   &:disabled { opacity: .5; cursor: not-allowed; }
 }
+
+/* In hoá đơn (trang tra cứu đơn): ẩn khung cửa hàng, chỉ giữ nội dung hoá đơn */
+@media print {
+  app-site-header, app-site-footer, app-chat-widget { display: none !important; }
+}

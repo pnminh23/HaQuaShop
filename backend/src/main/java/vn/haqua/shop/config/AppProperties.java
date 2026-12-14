@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 
 @ConfigurationProperties(prefix = "haqua")
-public record AppProperties(Jwt jwt, Cors cors, Shop shop, Sepay sepay, Llm llm, Seed seed) {
+public record AppProperties(Jwt jwt, Cors cors, Shop shop, Sepay sepay, Llm llm, Mail mail, Seed seed) {
 
     public record Jwt(String secret, Duration accessTtl, Duration refreshTtl) {
     }
@@ -26,6 +26,10 @@ public record AppProperties(Jwt jwt, Cors cors, Shop shop, Sepay sepay, Llm llm,
     /** LLM theo chuẩn OpenAI-compatible (Groq, OpenRouter, Ollama…). */
     public record Llm(String baseUrl, String apiKey, String model, Duration timeout, int maxTokens,
                       double temperature, String reasoningEffort) {
+    }
+
+    /** Email giao dịch gửi khách. Chỉ gửi thật khi có spring.mail.host (MAIL_HOST); không có thì chỉ ghi log. */
+    public record Mail(String from, String shopName, String siteUrl) {
     }
 
     public record Seed(boolean enabled) {

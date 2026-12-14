@@ -27,6 +27,9 @@ export interface OrderTracking {
   receiverName: string;
   maskedPhone: string;
   maskedAddress: string;
+  subtotal: number;
+  discount: number;
+  shippingFee: number;
   total: number;
   createdAt: string;
   cancellable: boolean;
@@ -42,12 +45,12 @@ export interface OrderRow {
   channel: OrderChannel;
   total: number;
   status: OrderStatus;
+  paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   createdAt: string;
 }
 
 export interface OrderDetail extends Omit<OrderRow, 'receiverName'> {
-  paymentMethod: PaymentMethod;
   receiverName: string;
   phone: string;
   email: string;

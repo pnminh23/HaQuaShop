@@ -38,7 +38,7 @@ export type PaymentMethod = 'COD' | 'QR' | 'EWALLET' | 'CARD' | 'INSTALLMENT';
 export interface CheckoutRequest {
   receiverName: string;
   phone: string;
-  email?: string;
+  email: string;
   province: string;
   ward: string;
   detail: string;

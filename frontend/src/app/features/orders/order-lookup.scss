@@ -5,3 +5,11 @@
 .foot { display: flex; justify-content: space-between; font-size: 15px; }
 .mine { display: flex; flex-direction: column; gap: 10px; h2 { font-size: 20px; } .row { display: flex; justify-content: space-between; gap: 12px; cursor: pointer; text-align: left; padding: 14px 18px; } }
 .mine .row { transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur); &:hover { transform: translateX(4px); box-shadow: 0 8px 20px rgba(44, 66, 49, .1); } }
+
+.sum { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; div { display: flex; justify-content: space-between; } dt { color: #5a6358; } dd { margin: 0; } }
+
+@media print {
+  .no-print { display: none !important; }
+  .container.narrow { max-width: 100%; padding: 0; }
+  .result { box-shadow: none; border: 0; }
+}

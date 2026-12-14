@@ -26,7 +26,7 @@ public final class OrderDtos {
     public record CheckoutRequest(
             @NotBlank String receiverName,
             @NotBlank @Pattern(regexp = "^0\\d{9}$", message = "SĐT gồm 10 số, bắt đầu bằng 0") String phone,
-            @Email String email,
+            @NotBlank(message = "Vui lòng nhập email để nhận xác nhận đơn hàng") @Email String email,
             @NotBlank String province, @NotBlank String ward, @NotBlank String detail,
             String note,
             @NotNull ShippingMethod shippingMethod,
@@ -56,13 +56,15 @@ public final class OrderDtos {
     }
 
     public record OrderRowDto(Long id, String code, String receiverName, OrderChannel channel, long total,
-                              OrderStatus status, PaymentStatus paymentStatus, Instant createdAt) {
+                              OrderStatus status, PaymentMethod paymentMethod, PaymentStatus paymentStatus,
+                              Instant createdAt) {
     }
 
     /** Dùng cho tra cứu của khách: SĐT, địa chỉ đã che một phần. */
     public record OrderTrackingDto(String code, OrderStatus status, PaymentStatus paymentStatus,
                                    PaymentMethod paymentMethod, String receiverName, String maskedPhone,
-                                   String maskedAddress, long total, Instant createdAt, boolean cancellable,
+                                   String maskedAddress, long subtotal, long discount, long shippingFee, long total,
+                                   Instant createdAt, boolean cancellable,
                                    List<OrderItemDto> items, List<HistoryDto> timeline, QrPayment qrPayment) {
     }
 

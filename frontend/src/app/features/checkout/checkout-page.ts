@@ -53,7 +53,7 @@ export class CheckoutPage {
   protected readonly form = this.fb.nonNullable.group({
     receiverName: ['', Validators.required],
     phone: ['', [Validators.required, Validators.pattern(/^0\d{9}$/)]],
-    email: ['', Validators.email],
+    email: ['', [Validators.required, Validators.email]],
     province: ['Hà Nội', Validators.required],
     ward: ['', Validators.required],
     detail: ['', Validators.required],
@@ -102,7 +102,7 @@ export class CheckoutPage {
     const req: CheckoutRequest = {
       receiverName: v.receiverName,
       phone: v.phone,
-      email: v.email || undefined,
+      email: v.email,
       province: v.province,
       ward: v.ward,
       detail: v.detail,

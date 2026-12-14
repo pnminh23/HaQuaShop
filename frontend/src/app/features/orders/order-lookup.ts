@@ -11,7 +11,7 @@ import { OrderTimeline } from '../../shared/components/order-timeline';
 import { SepayQr } from '../../shared/components/sepay-qr';
 import { ToastService } from '../../core/services/toast.service';
 import { VndPipe } from '../../shared/pipes/vnd.pipe';
-import { STATUS_LABEL } from '../../shared/utils/order-status';
+import { PAYMENT_METHOD_LABEL, STATUS_LABEL } from '../../shared/utils/order-status';
 
 /** UC09 – tra cứu đơn bằng mã đơn + SĐT; thành viên xem danh sách đơn của mình. */
 @Component({
@@ -33,6 +33,12 @@ export class OrderLookup {
   protected readonly mine = signal<OrderTracking[]>([]);
   protected readonly error = signal('');
   protected readonly label = (s: string) => STATUS_LABEL[s] ?? s;
+  protected readonly payLabel = (m: string) => PAYMENT_METHOD_LABEL[m] ?? m;
+
+  /** In hoá đơn: trình duyệt cho phép lưu thành PDF; CSS @media print chỉ giữ lại khung kết quả. */
+  protected print(): void {
+    window.print();
+  }
 
   constructor() {
     inject(SeoService).set('Tra cứu đơn hàng | HaQua');

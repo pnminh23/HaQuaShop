@@ -74,7 +74,7 @@ public class DashboardService {
                 sum == 0 ? 0 : (int) Math.round((Long) r[1] * 100.0 / sum))).toList();
 
         List<OrderRowDto> recent = orders.findTop6ByOrderByIdDesc().stream().map(o -> new OrderRowDto(o.getId(), o.getCode(),
-                o.getReceiverName(), o.getChannel(), o.getTotal(), o.getStatus(), o.getPaymentStatus(), o.getCreatedAt())).toList();
+                o.getReceiverName(), o.getChannel(), o.getTotal(), o.getStatus(), o.getPaymentMethod(), o.getPaymentStatus(), o.getCreatedAt())).toList();
         List<TopProduct> top = items.topProducts(from, to, PageRequest.of(0, 5)).stream()
                 .map(r -> new TopProduct((Long) r[0], (String) r[1], (Long) r[2], (Long) r[3])).toList();
         List<LowStock> low = variants.findLowStock(props.shop().lowStockThreshold()).stream().limit(10)

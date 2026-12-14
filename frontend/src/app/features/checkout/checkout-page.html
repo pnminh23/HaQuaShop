@@ -31,7 +31,7 @@
           <div class="grid">
             <label class="field">Họ và tên *<input formControlName="receiverName" placeholder="Nguyễn Văn A" />@if (invalid('receiverName')) { <span class="error">Bắt buộc</span> }</label>
             <label class="field">Số điện thoại *<input formControlName="phone" type="tel" placeholder="09xx xxx xxx" />@if (invalid('phone')) { <span class="error">SĐT gồm 10 số, bắt đầu bằng 0</span> }</label>
-            <label class="field">Email (nhận hóa đơn &amp; cập nhật đơn)<input formControlName="email" type="email" placeholder="ban@email.com" /></label>
+            <label class="field">Email (nhận hóa đơn &amp; cập nhật đơn) *<input formControlName="email" type="email" placeholder="ban@email.com" />@if (invalid('email')) { <span class="error">Nhập email hợp lệ để nhận xác nhận đơn</span> }</label>
           </div>
         </section>
 

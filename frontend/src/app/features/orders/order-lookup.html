@@ -1,6 +1,7 @@
 <main class="container narrow">
-  <h1>Tra cứu đơn hàng</h1>
-  <form class="card form anim-fade-up" (submit)="$event.preventDefault(); search()">
+  <h1 class="no-print">Tra cứu đơn &amp; hoá đơn</h1>
+  @if (!auth.isLoggedIn()) { <p class="muted no-print">Không cần đăng nhập: nhập mã đơn và số điện thoại đặt hàng để xem tình trạng đơn và in hoá đơn.</p> }
+  <form class="card form no-print anim-fade-up" (submit)="$event.preventDefault(); search()">
     <label class="field">Mã đơn hàng<input name="code" [(ngModel)]="code" placeholder="HQ-261124-AB12" required /></label>
     <label class="field">Số điện thoại đặt hàng<input name="phone" type="tel" [(ngModel)]="phone" placeholder="09xx xxx xxx" [required]="!auth.isLoggedIn()" />
       @if (auth.isLoggedIn()) { <small class="muted">Không bắt buộc với đơn đặt bằng tài khoản của bạn.</small> }</label>
@@ -15,14 +16,20 @@
       <p class="muted">{{ o.receiverName }} · {{ o.maskedPhone }} · {{ o.maskedAddress }}</p>
       <app-order-timeline [history]="o.timeline" [status]="o.status" />
       <ul class="items">@for (i of o.items; track i.productName) { <li><span>{{ i.productName }} <small class="muted">{{ i.variantLabel }} × {{ i.qty }}</small></span><strong>{{ i.lineTotal | vnd }}</strong></li> }</ul>
-      <div class="foot"><span>Thanh toán: {{ o.paymentMethod }} · {{ o.paymentStatus === 'PAID' ? 'Đã thanh toán' : o.paymentStatus === 'REFUNDED' ? 'Đã hoàn tiền' : 'Chưa thanh toán' }}</span><strong>{{ o.total | vnd }}</strong></div>
+      <dl class="sum">
+        <div><dt>Tạm tính</dt><dd>{{ o.subtotal | vnd }}</dd></div>
+        @if (o.discount > 0) { <div><dt>Giảm giá</dt><dd>-{{ o.discount | vnd }}</dd></div> }
+        <div><dt>Phí vận chuyển</dt><dd>{{ o.shippingFee | vnd }}</dd></div>
+      </dl>
+      <div class="foot"><span>Thanh toán: {{ payLabel(o.paymentMethod) }} · {{ o.paymentStatus === 'PAID' ? 'Đã thanh toán' : o.paymentStatus === 'REFUNDED' ? 'Đã hoàn tiền' : 'Chưa thanh toán' }}</span><strong>Tổng cộng {{ o.total | vnd }}</strong></div>
+      <button type="button" class="btn sm no-print" (click)="print()">In hoá đơn</button>
       @if (o.qrPayment; as qr) { <app-sepay-qr [qr]="qr" [orderCode]="o.code" [phone]="phone.trim()" (paid)="onPaid(o)" /> }
-      @if (o.cancellable) { <button type="button" class="btn danger sm" (click)="cancel(o)">Hủy đơn</button> }
+      @if (o.cancellable) { <button type="button" class="btn danger sm no-print" (click)="cancel(o)">Hủy đơn</button> }
     </section>
   }
 
   @if (auth.isLoggedIn() && mine().length) {
-    <section class="mine">
+    <section class="mine no-print">
       <h2>Đơn hàng của tôi</h2>
       @for (o of mine(); track o.code) {
         <button type="button" class="card row" (click)="order.set(o)"><strong>{{ o.code }}</strong><span>{{ label(o.status) }}</span><span>{{ o.total | vnd }}</span></button>

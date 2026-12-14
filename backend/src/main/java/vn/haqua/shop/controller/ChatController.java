@@ -1,5 +1,6 @@
 package vn.haqua.shop.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 import lombok.RequiredArgsConstructor;
@@ -24,8 +25,8 @@ public class ChatController {
     }
 
     @PostMapping("/messages")
-    ChatState send(@Valid @RequestBody SendRequest req) {
-        return service.send(req, CurrentUser.id().orElse(null));
+    ChatState send(@Valid @RequestBody SendRequest req, HttpServletRequest http) {
+        return service.send(req, CurrentUser.id().orElse(null), http.getRemoteAddr());
     }
 
     /** Khách (hoặc widget) hỏi tin mới – dùng cho tin nhắn của nhân viên. */

@@ -37,6 +37,7 @@ import vn.haqua.shop.enums.OrderStatus;
 import vn.haqua.shop.enums.PaymentMethod;
 import vn.haqua.shop.enums.PaymentStatus;
 import vn.haqua.shop.enums.ShippingMethod;
+import vn.haqua.shop.event.OrderMailEvent;
 import vn.haqua.shop.event.OrderPlacedEvent;
 import vn.haqua.shop.event.OrderStatusChangedEvent;
 import vn.haqua.shop.event.PaymentSucceededEvent;
@@ -130,6 +131,7 @@ public class OrderService {
         PaymentInit init = payments.createPayment(o, req.installmentMonths() == null ? 0 : req.installmentMonths());
         carts.clearPurchased(key);
         events.publishEvent(new OrderPlacedEvent(o.getCode(), o.getPhone(), o.getEmail(), o.getTotal()));
+        events.publishEvent(mailOf(o, OrderMailEvent.Kind.PLACED, null));
         return new CheckoutResponse(o.getCode(), o.getTotal(), estimate(req.shippingMethod()), o.getPointsEarned(),
                 init.qr(), init.redirectUrl(), null);
     }
@@ -176,6 +178,7 @@ public class OrderService {
     public void onPaymentSucceeded(PaymentSucceededEvent e) {
         Order o = orders.findById(e.orderId()).orElseThrow();
         o.setPaymentStatus(PaymentStatus.PAID);
+        events.publishEvent(mailOf(o, OrderMailEvent.Kind.PAID, null));
         if (o.getStatus() == OrderStatus.PENDING) {
             o.changeStatus(OrderStatus.CONFIRMED, null, "Đã nhận thanh toán " + e.providerTxnId());
             notifyStatus(o);
@@ -293,6 +296,7 @@ public class OrderService {
             o.setPaymentStatus(PaymentStatus.REFUNDED); // tạo yêu cầu hoàn tiền với cổng thanh toán (ngoài phạm vi)
         }
         notifyStatus(o);
+        events.publishEvent(mailOf(o, OrderMailEvent.Kind.CANCELLED, reason));
     }
 
     /** Chờ thêm sau khi mã QR hết hạn: khách trả sát giờ, ngân hàng và SePay có thể báo trễ. */
@@ -306,6 +310,24 @@ public class OrderService {
         orders.findByStatusAndPaymentMethodAndPaymentStatusAndCreatedAtBefore(
                 OrderStatus.PENDING, PaymentMethod.QR, PaymentStatus.UNPAID, limit)
                 .forEach(o -> doCancel(o, null, "Quá hạn thanh toán QR"));
+    }
+
+    private static final java.util.Map<PaymentMethod, String> PAYMENT_LABEL = java.util.Map.of(
+            PaymentMethod.COD, "Thanh toán khi nhận hàng (COD)", PaymentMethod.QR, "Chuyển khoản QR",
+            PaymentMethod.EWALLET, "Ví điện tử", PaymentMethod.CARD, "Thẻ Visa/Mastercard",
+            PaymentMethod.INSTALLMENT, "Trả góp 0%");
+
+    /** Chụp lại đơn để viết email; người nhận là email trên đơn, không có thì email tài khoản. */
+    private OrderMailEvent mailOf(Order o, OrderMailEvent.Kind kind, String reason) {
+        String to = o.getEmail() != null && !o.getEmail().isBlank() ? o.getEmail()
+                : o.getUser() != null ? o.getUser().getEmail() : null;
+        var lines = o.getItems().stream()
+                .map(i -> new OrderMailEvent.Line(i.getProductName(), i.getVariantLabel(), i.getQty(), i.lineTotal()))
+                .toList();
+        return new OrderMailEvent(kind, o.getCode(), to, o.getReceiverName(), o.getShippingAddress(),
+                PAYMENT_LABEL.getOrDefault(o.getPaymentMethod(), String.valueOf(o.getPaymentMethod())),
+                o.getPaymentStatus() == PaymentStatus.PAID, o.getPaymentStatus() == PaymentStatus.REFUNDED, reason,
+                o.getSubtotal(), o.getDiscount(), o.getShippingFee(), o.getTotal(), lines);
     }
 
     private void notifyStatus(Order o) {
